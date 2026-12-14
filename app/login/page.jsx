@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link';
 import { useRouter } from "next/navigation";
 import Input from '@/app/ui/Input';
-import { save, load } from '@/app/lib/storage';
+import { save } from '@/app/lib/storage';
 import { popupE } from '@/app/lib/trigger';
 import useUser from "@/app/lib/hooks/useUser";
 
@@ -13,11 +13,11 @@ export default function Login() {
 
     let router = useRouter();
 
-    const { user, isLoading, isError, mutate } = useUser()
+    const { user } = useUser()
 
     useEffect(()=>{
-        if(user) router.push('/')
-    },[user])
+        if(user) router.replace('/')
+    },[user, router])
 
     let login = (e) => {
         e.preventDefault()
@@ -40,10 +40,7 @@ export default function Login() {
             }
             if(!save('token', data.user.token)) alert('Error saving token');
             popupE('ok', 'Success', 'Login successful')
-            mutate()
-            setTimeout(()=>{
-                router.push('/')
-            }, 500)
+            window.location.replace('/');
         })
         .catch(err => {
             popupE('error', 'Error', err.message)
@@ -51,12 +48,6 @@ export default function Login() {
         })
     }
 
-    useEffect(()=>{
-        if (load('token') && !isLoading && !isError) router.push('/')
-    },[])
-
-    // if(Object.keys(user).length>0) router.push('/')
-    
     return(
         <div className="flex h-screen flex-1 flex-col justify-center items-center px-6 py-12 lg:px-8">
             <div className="flex flex-col items-center justify-center">

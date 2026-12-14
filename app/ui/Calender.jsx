@@ -79,31 +79,31 @@ export function getMonthName(month){
     return ['January','February','March','April','May','June','July','August','September','October','November','December'][month]
 }
 
-export function CalenderRange({control, DateRef}){
-    let [from, setFrom] = useState('')
-    let [to, setTo] = useState('')
+export function CalenderRange({initialRange, onApply, onCancel}){
+    const [from, setFrom] = useState(initialRange.from);
+    const [to, setTo] = useState(initialRange.to);
+    const today = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Africa/Nairobi', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(new Date());
 
-    let submit = (e)=>{
-        e.preventDefault();
-        DateRef.current = {from,to}
-        control('')
+    function submit(event) {
+        event.preventDefault();
+        onApply({from, to});
     }
 
-    return(
-        <div className="bg-white rounded-lg md:min-w-1/2 p-2 overflow-hidden">
-            <div className="flex border-b-2 py-4 justify-between">
-                <h6>Custom Date</h6>
-            </div>
+    return (
+        <form onSubmit={submit} aria-label="Custom date range" className="bg-white rounded-lg p-4">
+            <h6 className="border-b-2 pb-4">Custom date range</h6>
             <div className="flex flex-col md:flex-row my-5 gap-3">
-                <input className="py-2 px-1 rounded-md" type="date" name="" value={from} onChange={e=>setFrom(e.target.value)} placeholder="From" id="" />
-                <input className="py-2 px-1 rounded-md" type="date" name="" value={to} onChange={e=>setTo(e.target.value)} placeholder="To" id="" />
+                <label>From <input type="date" required value={from} max={today} onChange={e => setFrom(e.target.value)} /></label>
+                <label>To <input type="date" required value={to} min={from} max={today} onChange={e => setTo(e.target.value)} /></label>
             </div>
-            <div className="flex items-end gap-5">
-                <button className="py-2 font-semibold w-fit px-2 rounded-md bg-primary text-white" onClick={e=>submit(e)}>Apply Dates</button>
-                <button className="py-2 font-semibold" onClick={e=>control('')}>Cancel</button>
+            <div className="flex gap-5">
+                <button className="py-2 px-3 rounded-md bg-primary text-white" type="submit">Apply dates</button>
+                <button type="button" onClick={onCancel}>Cancel</button>
             </div>
-        </div>
-    )
+        </form>
+    );
 }
 
 export default function Calender({date}) {

@@ -136,16 +136,22 @@ export function deleteData(setData,data,endpoint,token = load('token'), url = pr
     });
 }
 
-export function fetcher([endpoint,parameters, token=load('token'), url=process.env.NEXT_PUBLIC_API_URL]) {
-    // if (load('token') == null) throw new Error('Session Expired')
-    let params = new URLSearchParams(parameters).toString();
-    console.log(`Payload to ${endpoint} :: `, params)
-    return fetch(`${url}${endpoint}?${params}`, {
-    headers: {
-        'Authorization': `Bearer ${token}`,
+export async function fetcher(
+    [endpoint, parameters, token = load('token'), url = process.env.NEXT_PUBLIC_API_URL],
+    { throwOnError = false } = {}
+) {
+    const params = new URLSearchParams(parameters);
+    const response = await fetch(`${url}${endpoint}?${params}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+    });
+
+    if (throwOnError && !response.ok) {
+        const error = new Error(`Request to ${endpoint} failed (HTTP ${response.status}).`);
+        error.status = response.status;
+        throw error;
     }
-    })
-    .then(response => response.json())
+
+    return response.json();
 }
 
 export async function postFileFetcher([file,data,endpoint,token = load('token'), url = process.env.NEXT_PUBLIC_API_URL]) {

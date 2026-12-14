@@ -1,21 +1,10 @@
 'use client'
 import Link from "next/link";
-import useUser from "@/app/lib/hooks/useUser";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {RectangleGroupIcon, GlobeAltIcon, UserPlusIcon, Square3Stack3DIcon, UserGroupIcon, BuildingLibraryIcon, AcademicCapIcon, ArrowLeftEndOnRectangleIcon, UserCircleIcon, HomeIcon, CurrencyDollarIcon, NewspaperIcon, CreditCardIcon} from '@heroicons/react/24/outline';
-import { remove } from "@/app/lib/storage";
 
-export default function SideNav({control}){
+export default function SideNav({control, user, onLogout}){
     let pathname = usePathname();
-    const router = useRouter();
-    const { user, isLoading, isError } = useUser()
-
-    let logout = e => {
-        remove('token');
-        router.push('/login')
-    }
-
-
     let links = [
 
         {
@@ -92,8 +81,6 @@ export default function SideNav({control}){
         },
     ]
 
-    if (isLoading) return <></>
-    if (isError) return <></>
     return(<>
     <img className="w-48" src="/logo10.jpeg" alt="" />
     {
@@ -110,7 +97,7 @@ export default function SideNav({control}){
             }
         })
     }
-        <button className="flex items-center text-warning absolute bottom-10 2xl:bottom-20 ml-4" onClick={e=>logout(e)}>
+        <button className="flex items-center text-warning absolute bottom-10 2xl:bottom-20 ml-4" onClick={onLogout}>
             <ArrowLeftEndOnRectangleIcon className="w-6 h-8 mr-2"/>
             Logout
         </button>

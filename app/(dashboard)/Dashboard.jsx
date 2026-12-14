@@ -1,137 +1,115 @@
 'use client'
-import { useState, useEffect, useRef } from "react";
+
+import { useState } from "react";
 import useSWR from "swr";
+import Image from "next/image";
+import { ArrowTrendingDownIcon, ArrowTrendingUpIcon, UsersIcon } from "@heroicons/react/24/outline";
 import { fetcher } from "@/app/lib/data";
 import Spinner from "@/app/ui/Spinner";
-import useUser from "@/app/lib/hooks/useUser";
-import Bur from "@/app/ui/charts/Bar"
-import Lyn from "@/app/ui/charts/Line"
-import Py from "@/app/ui/charts/Pie"
-import { ArrowTrendingUpIcon, ArrowTrendingDownIcon, UsersIcon } from "@heroicons/react/24/outline"
-import { useRouter } from "next/navigation";
-import { getData } from "@/app/lib/data"
-import Overlay from "../ui/overlay";
+import LoginChart from "@/app/ui/charts/Bar";
+import RevenueChart from "@/app/ui/charts/Line";
+import CertificateChart from "@/app/ui/charts/Pie";
+import Overlay from "@/app/ui/overlay";
 import { CalenderRange } from "@/app/ui/Calender";
 
-export default function Dashboard(){
-    const { user } = useUser()
-    let [category, setCategory] = useState('');
-    let [members, setMembers] = useState(0);
-    let [time, setTime] = useState('7D')
-    let [page, setPage] = useState('')
+const periods = ['Today', 'Yesterday', '7D', '30D', '3M', '6M', '12M'];
+const categories = ['Student', 'Fellow', 'Lead', 'Associate', 'Honorary', 'Affiliate', 'Firm'];
+const number = new Intl.NumberFormat('en-KE');
 
-    useEffect(()=>{
-        getData(setMembers,'/stats/members',{category})
-    },[category])
-    let timeRef = useRef({})
+function Comparison({metric}) {
+    if (metric.quantity === metric.previous) return <span>No change from previous period</span>;
+    if (metric.previous === 0) return <span>Previous period had no activity</span>;
+    const Arrow = metric.trend ? ArrowTrendingUpIcon : ArrowTrendingDownIcon;
+    return (
+        <span className={`flex items-center gap-2 ${metric.trend ? 'text-primary' : 'text-warning'}`}>
+            <Arrow className="w-5 h-5" />
+            {metric.rate}% {metric.trend ? 'up' : 'down'} from previous period
+        </span>
+    );
+}
 
-    const { data, error, isLoading } = useSWR(['/summary',{}], fetcher)
-    console.log(data)
-
-    let router = useRouter()
-    
-    if (user.role != 'Admin') {
-        router.push('/profile')
-    }
-    if (isLoading) return <Spinner />
-    if (error) return <></>
-    return(
-        <>
-        <div className="flex flex-col md:flex-row justify-between items-center mb-8">
-          <h2 className="text-2xl font-bold text-primary">Dashboard</h2>
-          <div className="flex  overflow-x-scroll max-w-full py-2 md:py-0 items-center">
-            <select className="border-[2px] rounded-lg p-2 mr-2" name="" id="" value={category} onChange={e=>setCategory(e.target.value)}>
-                <option className=' hover:' value="">Select member category</option>
-                <option className=' hover:' value="Student">Student membership</option>
-                <option className=' hover:' value="Fellow">Fellow membership</option>
-                <option className=' hover:' value="Lead">Lead membership</option>
-                <option className=' hover:' value="Associate">Associate membership</option>
-                <option className=' hover:' value="Honorary">Honorary membership</option>
-                <option className=' hover:' value="Affiliate">Affiliate membership</option>
-                <option className=' hover:' value="Firm">Firm membership</option>
-            </select>
-            {
-              ['Today', 'Yesterday', '7D', '30D', '3M', '6M', '12M'].map((length,i)=>(
-                <button key={i} className={`${length==time?'bg-secondary text-white px-8 rounded-sm':'border-r-2 border-gray-200 px-3'} py-1`} onClick={e=>setTime(length)}>{length}</button>
-              ))
-            }
-            <button className="ml-2 border-2 rounded-lg py-2 px-2 min-w-32" onClick={e=>setPage('/custom')}>Custom <span className="icon-[simple-line-icons--calender] w-4 h-4 ml-4"/></button>
-          </div>
+function StatCard({title, value, icon, children}) {
+    return (
+        <div className="bg-tertiary bg-opacity-15 px-6 py-4 rounded-md w-80 shrink-0">
+            <div className="flex justify-between mb-4">
+                <div>
+                    <div className="mb-4 lg:text-xs 2xl:text-base">{title}</div>
+                    <div className="text-2xl font-bold lg:text-xl 2xl:text-2xl">{value}</div>
+                </div>
+                <div className="flex items-center self-start rounded-lg bg-primary bg-opacity-25 p-3">{icon}</div>
+            </div>
+            <div className="text-sm">{children}</div>
         </div>
-        <div className="mb-0 w-[100%] px-4 overflow-x-auto no-scroll">
-            <div className="flex w-fit gap-10">
-                <div className="bg-tertiary bg-opacity-15 px-6 py-4 rounded-md w-80">
-                    <div className="flex justify-between">
-                        <div>
-                            <div className="mb-4 lg:text-xs 2xl:text-base">Member Count</div>
-                            <div className="text-2xl font-bold lg:text-xl 2xl:text-2xl">{members}</div>
-                        </div>
-                        <div className="flex bg-primary bg-opacity-25 px-4 mb-4 items-center rounded-lg">
-                            <UsersIcon className="text-primary w-8 h-8 block"/>
-                        </div>
-                    </div>
-                </div>
-                <div className="bg-tertiary bg-opacity-15 px-6 py-4 rounded-md w-80">
-                    <div className="flex justify-between mb-4">
-                        <div>
-                            <div className="mb-4 lg:text-xs 2xl:text-base">Total Revenue</div>
-                            <div className="text-2xl font-bold lg:text-xl 2xl:text-2xl">KES {parseInt(data.revenue.quantity)?.toLocaleString()}</div>
-                        </div>
-                        <div className="flex bg-primary bg-opacity-25 px-4 mb-4 items-center rounded-lg">
-                            <img src="/icons/bag.svg" className="w-8 h-8 block" alt="" />
-                        </div>
-                    </div>
-                    <div className="flex text-sm">
-                        <div className={`flex ${data.revenue.trend?'text-primary':'text-warning'}`}>
-                            {data.revenue.trend?<ArrowTrendingUpIcon className="w-5 h-5 mx-2"/>:<ArrowTrendingDownIcon className="w-5 h-5 mx-2"/>}
-                            <span>{data.revenue.rate}% {`${data.revenue.trend?'up':'down'}`} from {'last month'}</span>
-                        </div>
-                    </div>
-                </div>
-                <div className="bg-tertiary bg-opacity-15 px-6 py-4 rounded-md w-80">
-                    <div className="flex justify-between mb-4">
-                        <div>
-                            <div className="mb-4 lg:text-xs 2xl:text-base">Total Logins</div>
-                            <div className="text-2xl font-bold lg:text-xl 2xl:text-2xl">{data.logins.quantity}</div>
-                        </div>
-                        <div className="flex bg-primary bg-opacity-25 px-4 mb-4 items-center rounded-lg">
-                            <img src="/icons/login.svg" className="w-8 h-8 block" alt="" />
-                        </div>
-                    </div>
-                    <div className="flex text-sm">
-                        <div className={`flex ${data.logins.trend?'text-primary':'text-warning'}`}>
-                            {data.logins.trend?<ArrowTrendingUpIcon className="w-5 h-5 mx-2"/>:<ArrowTrendingDownIcon className="w-5 h-5 mx-2"/>}
-                            <span>{data.logins.rate}% {`${data.logins.trend?'up':'down'}`} from {'last month'}</span>
-                        </div>
-                    </div>
-                </div>
-                <div className="bg-tertiary bg-opacity-15 px-6 py-4 rounded-md w-fit">
-                    <div className="flex justify-between mb-4">
-                        <div>
-                            <div className="mb-4 lg:text-xs 2xl:text-base">Print Certificate Requests</div>
-                            <div className="text-2xl font-bold lg:text-xl 2xl:text-2xl">{data.print.quantity}</div>
-                        </div>
-                        <div className="flex bg-primary ml-4 bg-opacity-25 px-4 mb-4 items-center rounded-lg h-14">
-                            <img src="/icons/printer.svg" className="h-6 w-6 2xl:w-8 2xl:h-8 block" alt="" />
-                        </div>
-                    </div>
-                    <div className="flex text-sm">
-                        <div className={`flex ${data.print.trend?'text-primary':'text-warning'}`}>
-                            {data.print.trend?<ArrowTrendingUpIcon className="w-5 h-5 mx-2"/>:<ArrowTrendingDownIcon className="w-5 h-5 mx-2"/>}
-                            <span>{data.print.rate}% {`${data.print.trend?'up':'down'}`} from {'last month'}</span>
-                        </div>
-                    </div>
+    );
+}
+
+export default function Dashboard() {
+    const [category, setCategory] = useState('');
+    const [period, setPeriod] = useState('7D');
+    const [custom, setCustom] = useState({from: '', to: ''});
+    const [showCalendar, setShowCalendar] = useState(false);
+    const filters = {period, category, ...(period === 'Custom' ? custom : {})};
+    const {data, error, mutate} = useSWR(['/summary', filters], key => fetcher(key, { throwOnError: true }));
+
+    function applyDates(range) {
+        setCustom(range);
+        setPeriod('Custom');
+        setShowCalendar(false);
+    }
+
+    return (
+        <>
+            <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-3">
+                <h2 className="text-2xl font-bold text-primary">Dashboard</h2>
+                <div className="flex overflow-x-auto max-w-full py-2 items-center">
+                    <select aria-label="Member category" className="border-2 rounded-lg p-2 mr-2" value={category} onChange={e => setCategory(e.target.value)}>
+                        <option value="">All categories</option>
+                        {categories.map(name => <option key={name} value={name}>{name} membership</option>)}
+                    </select>
+                    {periods.map(value => (
+                        <button key={value} aria-pressed={period === value} onClick={() => setPeriod(value)}
+                            className={`py-1 ${period === value ? 'bg-secondary text-white px-8 rounded-sm' : 'border-r-2 border-gray-200 px-3'}`}>
+                            {value}
+                        </button>
+                    ))}
+                    <button aria-pressed={period === 'Custom'} onClick={() => setShowCalendar(true)}
+                        className={`ml-2 border-2 rounded-lg py-2 px-3 ${period === 'Custom' ? 'bg-secondary text-white' : ''}`}>
+                        Custom
+                    </button>
                 </div>
             </div>
-            </div>
-            <div className="mt-10"><Lyn/></div>
-            <div className="flex flex-col md:flex-row gap-y-10 gap-x-10 justify-between my-24">
-                <Bur/>
-                <Py/>
-            </div>
-            <Overlay control={setPage} id={'alpha-overlay'} className={`${page==''?'hidden':'flex items-center justify-center'}`}>
-                {page=='/custom' && <CalenderRange DateRef={timeRef} control={setPage}/>}
-            </Overlay>
+            {error ? (
+                <div role="alert">Unable to load dashboard statistics. <button className="underline" onClick={() => mutate()}>Retry</button></div>
+            ) : !data ? <Spinner internal /> : (
+                <>
+                    <p className="mb-3 text-sm">{data.period.from} – {data.period.to}</p>
+                    <div className="flex gap-10 overflow-x-auto px-4">
+                        <StatCard title="Member Count" value={number.format(data.members)} icon={<UsersIcon className="text-primary w-8 h-8" />}>
+                            As of {data.period.to}
+                        </StatCard>
+                        {[
+                            ['revenue', 'Total Revenue', 'bag'],
+                            ['logins', 'Total Logins', 'login'],
+                            ['print', 'Print Certificate Requests', 'printer'],
+                        ].map(([key, title, icon]) => (
+                            <StatCard key={key} title={title} value={`${key === 'revenue' ? 'KES ' : ''}${number.format(data[key].quantity)}`}
+                                icon={<Image src={`/icons/${icon}.svg`} width={32} height={32} alt="" />}>
+                                <Comparison metric={data[key]} />
+                            </StatCard>
+                        ))}
+                    </div>
+                    <div className="mt-10"><RevenueChart series={data.series} /></div>
+                    <div className="flex flex-col md:flex-row gap-10 justify-between my-24">
+                        <LoginChart series={data.series} />
+                        <CertificateChart counts={data.certificates} />
+                    </div>
+                </>
+            )}
+            {showCalendar && (
+                <Overlay id="dashboard-calendar" control={() => setShowCalendar(false)} className="flex items-center justify-center">
+                    <CalenderRange initialRange={custom.from ? custom : data?.period ?? custom} onApply={applyDates} onCancel={() => setShowCalendar(false)} />
+                </Overlay>
+            )}
         </>
-    )
+    );
 }

@@ -7,23 +7,21 @@ import Overlay from "@/app/ui/overlay";
 import ChangePassword from "../ui/Password";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import {load, remove} from '@/app/lib/storage';
+import { remove } from '@/app/lib/storage';
 import Spinner from "@/app/ui/Spinner";
-import { hide, show } from "@/app/lib/controlls";
 
-export default async function Layout({children}){
+export default function Layout({children}){
     let [showMenu, setShowMenu] = useState(false);
     let [showOverlay, setShowOverlay] = useState(false);
     let [overlay, setOverlay] = useState('');
     let [showOptions, setShowOptions] = useState(false);
     let router = useRouter();
 
-    const { user, isLoading, isError } = useUser()
+    const { user, isError, mutate } = useUser()
 
-    let logout = e => {
-        e.preventDefault();
+    function logout() {
         remove('token');
-        router.push('/login')
+        window.location.replace('/login');
     }
 
     useEffect(()=>{
@@ -31,17 +29,21 @@ export default async function Layout({children}){
         else setShowOverlay(true)
     },[overlay])
 
-    useEffect(()=>{
-        if(isError) router.push('/login')
-    },[user, isError])
+    useEffect(() => {
+        if (user === null) router.replace('/login');
+    }, [user, router]);
 
-    if ((isLoading && !user)) return <Spinner />
-    if (isError) return <>xxx{isError?.message}</>
+    if (isError) return (
+        <div role="alert" className="p-6">
+            Unable to load your account. <button className="underline" onClick={() => mutate()}>Retry</button>
+        </div>
+    );
+    if (!user) return <Spinner />;
 
     return(
         <div className="flex">
             <div className={`h-[100%] fixed mt-4 bg-white ${showMenu?'-translate-x-0 z-10':'-translate-x-96'} lg:translate-x-0`}>
-                <SideNav control={setShowMenu}/>
+                <SideNav control={setShowMenu} user={user} onLogout={logout}/>
             </div>
             <div onClick={e=>{showMenu?setShowMenu(false):null}} className="w-[100%] no-scroll lg:w-[80%] absolute right-0 lg:mr-10 2xl:mr-20 overflow-y-auto">
                 <header className="flex justify-between right-0 mt-4 md:my-6 md:mb-12 2xl:mb-20">
@@ -64,7 +66,7 @@ export default async function Layout({children}){
                             <LockClosedIcon className="w-6 h-6 mr-2"/>
                             Change Password
                         </button>
-                        <button className="flex items-center text-warning py-2" onClick={e=>logout(e)}>
+                        <button className="flex items-center text-warning py-2" onClick={logout}>
                             <ArrowLeftEndOnRectangleIcon className="w-6 h-6 mr-2"/>
                             Logout
                         </button>

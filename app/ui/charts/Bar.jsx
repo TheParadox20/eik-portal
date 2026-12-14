@@ -1,75 +1,24 @@
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend,
-} from 'chart.js';
+import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
-import { getDatesInRange, getDaySuffix } from '@/app/lib/dates';
 import Top from './Top';
-  
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend
-);
 
-export default function Bur() {
-  let dates = getDatesInRange([2023,2,2], [2023,2,9]);
-  let labels = dates.map((date)=>{
-    date = date.split('-');
-    return `${date[1].slice(0,3)} ${date[2]}${getDaySuffix(date[2])}`
-  })
-  
-  let options = {
-    maintainAspectRatio: false,
-    scaleBeginAtZero: false,
-    scales: {
-      y: {
-          min:0,
-          grid:{
-            display: true,
-          }
-      },
-      x:{
-        grid:{
-          display: false,
-        }
-      },
-    },
-    plugins: {
-      legend: {
-        position: 'top',
-        display: false,
-      },
-      title: {
-        display: false,
-        text: 'Total Revenue'
-      },
-    },
-  };
+ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
-  let data = {
-    labels,
-    datasets: [
-      {
-        data: Array.from({ length: labels.length }, () => Math.floor(Math.random() * 101)),
-        backgroundColor: '#1083AC',
-        borderColor: '#1083AC',
-      },
-    ],
-  };
-
-  return (
-    <div className='md:h-[30vh] md:w-1/3 h-80'>
-      <Top title='Site traffic' />
-      <Bar options={options} data={data} />
-    </div>
-  );
+export default function LoginChart({series}) {
+    const data = {
+        labels: series.map(point => point.date),
+        datasets: [{
+            label: 'Successful logins',
+            data: series.map(point => point.logins),
+            backgroundColor: '#1083AC',
+        }],
+    };
+    return (
+        <section className="md:w-1/2">
+            <Top title="Successful Logins" />
+            <div className="h-80 md:h-[30vh]">
+                <Bar data={data} options={{maintainAspectRatio: false, scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}} />
+            </div>
+        </section>
+    );
 }
