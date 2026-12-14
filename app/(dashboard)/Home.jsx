@@ -8,6 +8,7 @@ import useUser from "@/app/lib/hooks/useUser";
 import useProfile from "@/app/lib/hooks/useProfile"
 import Overlay from "@/app/ui/overlay"
 import Pay from "@/app/ui/Pay"
+import RenewalReview from "./RenewalReview"
 import { XMarkIcon, PlusIcon, MinusIcon } from "@heroicons/react/24/outline";
 import { popupE } from "../lib/trigger";
 import dynamic from 'next/dynamic'
@@ -27,6 +28,8 @@ let getAmount = (role) => {
             return 5000;
         case 'Fellow':
             return 0;
+        case 'Firm':
+        case 'Firms':
         case 'Corporate':
             return 7500;
         default:
@@ -227,10 +230,7 @@ function RSVP(){
 
 export default function Home(){
     let [overlay, setOverlay] = useState('');
-    let [paymentMeta, setPaymentMeta] = useState({
-        title: 'Annual Fees',
-        description:'Annual subscription fee'
-    })
+    const [paymentYear, setPaymentYear] = useState(null);
     const { user, isLoading, isError, mutate } = useUser()
     let { data:profile, isProfileLoading, isProfileError } = useProfile()
     
@@ -253,19 +253,18 @@ export default function Home(){
         )
     }
 
-    const currentYear = new Date().getFullYear();
-    const previousYear = currentYear - 1;
+    const renewalYear = user.renewal_year;
+    const expiryYear = renewalYear - 1;
 
     return(
         <Suspense fallback={<div>Loading....</div>}>
         <div className="m-2">
-            {
-                !user?.active &&
-                <div className="bg-warning text-white flex flex-col md:flex-row gap-3 px-4 py-5 rounded-md mb-10 items-center">
-                    <p>Your membership with the EIK has expired. Please renew your membership to continue receiving member privileges.</p>
-                    <button onClick={e=>setOverlay('Pay')} className="bg-secondary text-white font-semibold ml-5 py-3 rounded-md px-4 hover:scale-105">Renew Membership</button>
-                </div>
-            }
+            <div className={`flex flex-col md:flex-row gap-3 px-4 py-5 rounded-md mb-10 items-center ${user.active ? 'border border-secondary/30 bg-secondary/5 text-gray-800' : 'bg-warning text-white'}`}>
+                <p>{user.active
+                    ? `Your membership is active through 31 December ${expiryYear}. You can renew now for ${renewalYear}.`
+                    : 'Your membership with the EIK has expired. Please renew your membership to continue receiving member privileges.'}</p>
+                <button onClick={() => setOverlay('Review')} className="bg-secondary text-white font-semibold md:ml-5 py-3 rounded-md px-4 hover:scale-105">Renew Membership</button>
+            </div>
             {
                 (user?.active && false) &&
                 (
@@ -323,7 +322,7 @@ export default function Home(){
                             <div className="font-semibold whitespace-nowrap text-lg">Membership type:</div>
                             <div>{profile?.profile?.category}</div>
                             <div className="font-semibold whitespace-nowrap text-lg">Expiry date:</div>
-                            <div>{`31st December, ${user?.active?currentYear:previousYear}`}</div>
+                            <div>{`31st December, ${expiryYear}`}</div>
                             <div className="font-semibold whitespace-nowrap text-lg">CPD Points:</div>
                             <div>{user?.points} points.</div>
                             <div className="font-semibold whitespace-nowrap text-lg">Technical Working Groups:</div>
@@ -365,10 +364,10 @@ export default function Home(){
                             !user?.active &&
                             <div className="md:w-1/2 mt-4">
                                 <p>
-                                Your membership expired on <span className="font-semibold">31st December, {previousYear}.</span> Please make a payment to renew your subscription and continue enjoying the benefits of being an EIK member.
+                                Your membership expired on <span className="font-semibold">31st December, {expiryYear}.</span> Please make a payment to renew your subscription and continue enjoying the benefits of being an EIK member.
                                 </p>
                                 <div className="flex items-center gap-2">
-                                    <button onClick={e=>setOverlay('Pay')} className="bg-secondary text-white font-semibold mt-5 py-3 rounded-md px-4 hover:scale-105">Make Payment</button>
+                                    <button onClick={() => setOverlay('Review')} className="bg-secondary text-white font-semibold mt-5 py-3 rounded-md px-4 hover:scale-105">Make Payment</button>
 
                                     <button onClick={e=>postData(
                                         (response)=>{},
@@ -433,15 +432,19 @@ export default function Home(){
             </div>
             <h3 className="text-2xl 2xl:text-3xl my-10 font-bold text-center">Frequently Asked <span className="text-primary">Questions (FAQs) </span></h3>
         </div>
-        <Overlay control={setOverlay} className={`${overlay!=''?'flex items-center justify-center':'hidden'}`} >
+        {overlay === 'Review' && <RenewalReview year={renewalYear} onClose={() => setOverlay('')} onContinue={year => {
+            setPaymentYear(year);
+            setOverlay('Pay');
+        }} />}
+        <Overlay control={setOverlay} className={`${overlay && overlay !== 'Review'?'flex items-center justify-center':'hidden'}`} >
             {
             overlay=='Pay' &&
             <div className="bg-white px-8 py-6 rounded-md md:w-[30vw]">
                 <div className="flex justify-between mb-6">
-                    <h6 className="font-semibold text-lg">Make Payment</h6>
+                    <h6 className="font-semibold text-lg">Membership payment for {paymentYear}</h6>
                     <button onClick={e=>setOverlay('')}><XMarkIcon className="w-8 h-8"/></button>
                 </div>
-                <Pay title={paymentMeta.title} description={paymentMeta.description} amount={getAmount(profile?.profile?.category)} email={profile?.profile?.email} phone={profile?.profile?.phone} name={profile?.profile?.name} />
+                <Pay title={user.active ? `Annual ${paymentYear}` : 'Annual Fees'} description={`Annual subscription fee for ${paymentYear}`} amount={getAmount(profile?.profile?.category)} email={profile?.profile?.email} phone={profile?.profile?.phone} name={profile?.profile?.name} />
             </div>
             }
             {
