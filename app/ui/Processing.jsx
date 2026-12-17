@@ -1,19 +1,12 @@
 import { getData } from "@/app/lib/data"
-import { popupE } from "@/app/lib/trigger"
 import { XMarkIcon } from "@heroicons/react/24/outline"
 
 export default function Processing({control,callback,trigger, phone, email}) {
     let check = (e)=>{
         e.preventDefault();
         getData((response)=>{
-            if (response.ResponseCode){
-                if (response.ResultCode=='0'){
-                    popupE('ok', 'Success', 'Payment was successful')
-                }
-            } else {
-                popupE('error', 'Error', response.ResponseDescription)
-            }
-        },'/mpesa/callback',{CheckoutRequestID: callback.CheckoutRequestID,phone,email})
+            if (String(response.ResultCode) === '0') control('');
+        },'/mpesa/callback',{CheckoutRequestID: callback.CheckoutRequestID})
     }
     return (
         <div className='flex flex-col items-center justify-center bg-white p-4 rounded-md'>

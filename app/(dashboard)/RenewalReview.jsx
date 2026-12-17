@@ -47,7 +47,7 @@ export default function RenewalReview({year, onClose, onContinue}) {
             const result = await response.json();
             await mutate(key => Array.isArray(key) && key[0] === '/files/requirements' && !key[1]?.id,
                 result.documents, {revalidate: false});
-            onContinue(result.year);
+            onContinue({year: result.year, amount: result.amount});
         } catch (err) {
             setError(err.message);
         } finally {

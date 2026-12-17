@@ -14,29 +14,6 @@ import { popupE } from "../lib/trigger";
 import dynamic from 'next/dynamic'
 const DotLottieReact = dynamic(() =>import('@lottiefiles/dotlottie-react').then((mod) => mod.DotLottieReact),{ssr: false,})
 
-let getAmount = (role) => {
-    switch (role) {
-        case 'Student':
-            return 500;
-        case 'Affiliate':
-            return 7500;
-        case 'Honorary':
-            return 0;
-        case 'Associate':
-            return 3000;
-        case 'Lead':
-            return 5000;
-        case 'Fellow':
-            return 0;
-        case 'Firm':
-        case 'Firms':
-        case 'Corporate':
-            return 7500;
-        default:
-            break;
-    }
-}
-
 function Trainings(){
     let { data, error, isLoading } = useSWR(['/trainings',{filter:'upcoming'},null, process.env.NEXT_PUBLIC_TRAININGS_URL], fetcher,{
         revalidateOnFocus: true,
@@ -230,7 +207,7 @@ function RSVP(){
 
 export default function Home(){
     let [overlay, setOverlay] = useState('');
-    const [paymentYear, setPaymentYear] = useState(null);
+    const [renewal, setRenewal] = useState(null);
     const { user, isLoading, isError, mutate } = useUser()
     let { data:profile, isProfileLoading, isProfileError } = useProfile()
     
@@ -432,19 +409,19 @@ export default function Home(){
             </div>
             <h3 className="text-2xl 2xl:text-3xl my-10 font-bold text-center">Frequently Asked <span className="text-primary">Questions (FAQs) </span></h3>
         </div>
-        {overlay === 'Review' && <RenewalReview year={renewalYear} onClose={() => setOverlay('')} onContinue={year => {
-            setPaymentYear(year);
+        {overlay === 'Review' && <RenewalReview year={renewalYear} onClose={() => setOverlay('')} onContinue={review => {
+            setRenewal(review);
             setOverlay('Pay');
         }} />}
         <Overlay control={setOverlay} className={`${overlay && overlay !== 'Review'?'flex items-center justify-center':'hidden'}`} >
             {
             overlay=='Pay' &&
-            <div className="bg-white px-8 py-6 rounded-md md:w-[30vw]">
+            <div className="bg-white px-8 py-6 rounded-md w-[min(95vw,34rem)] max-h-[90vh] overflow-y-auto">
                 <div className="flex justify-between mb-6">
-                    <h6 className="font-semibold text-lg">Membership payment for {paymentYear}</h6>
+                    <h6 className="font-semibold text-lg">Membership payment for {renewal.year}</h6>
                     <button onClick={e=>setOverlay('')}><XMarkIcon className="w-8 h-8"/></button>
                 </div>
-                <Pay title={user.active ? `Annual ${paymentYear}` : 'Annual Fees'} description={`Annual subscription fee for ${paymentYear}`} amount={getAmount(profile?.profile?.category)} email={profile?.profile?.email} phone={profile?.profile?.phone} name={profile?.profile?.name} />
+                <Pay renewalYear={renewal.year} amount={renewal.amount} email={profile?.profile?.email} phone={profile?.profile?.phone} name={profile?.profile?.name} />
             </div>
             }
             {
