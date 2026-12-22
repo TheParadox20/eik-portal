@@ -7,7 +7,7 @@ import Overlay from "@/app/ui/overlay";
 import ChangePassword from "../ui/Password";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { remove } from '@/app/lib/storage';
+import { load, remove } from '@/app/lib/storage';
 import Spinner from "@/app/ui/Spinner";
 
 export default function Layout({children}){
@@ -20,6 +20,11 @@ export default function Layout({children}){
     const { user, isError, mutate } = useUser()
 
     function logout() {
+        fetch(process.env.NEXT_PUBLIC_API_URL + '/session', {
+            method: 'DELETE', keepalive: true,
+            headers: {Authorization: 'Bearer ' + load('token'), Accept: 'application/json'},
+        }).catch(() => {})
+
         remove('token');
         window.location.replace('/login');
     }
@@ -42,7 +47,7 @@ export default function Layout({children}){
 
     return(
         <div className="flex">
-            <div className={`h-[100%] fixed mt-4 bg-white ${showMenu?'-translate-x-0 z-10':'-translate-x-96'} lg:translate-x-0`}>
+            <div className={`h-screen overflow-y-auto fixed pt-4 bg-white ${showMenu?'-translate-x-0 z-10':'-translate-x-96'} lg:translate-x-0`}>
                 <SideNav control={setShowMenu} user={user} onLogout={logout}/>
             </div>
             <div onClick={e=>{showMenu?setShowMenu(false):null}} className="w-[100%] no-scroll lg:w-[80%] absolute right-0 lg:mr-10 2xl:mr-20 overflow-y-auto">

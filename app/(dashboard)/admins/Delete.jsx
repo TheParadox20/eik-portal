@@ -1,12 +1,11 @@
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline"
-import { getData } from "@/app/lib/data";
+import { deleteData } from "@/app/lib/data";
 
 export default function Delete({control, id}){
     let submit = e=>{
         e.preventDefault();
         console.log('Deleting')
-        getData((_)=>{}, '/admin/delete', {id})
-        control('');
+        deleteData(()=>control(''), {}, `/admins/${id}`)
     }
 
     return(
@@ -18,7 +17,7 @@ export default function Delete({control, id}){
             <span className="text-warning font-bold">Delete Admin</span>
         </div>
         <p className="my-8 text-center text-sm">
-        Are you sure? This action cannot be undone. All values associated with this admin will be lost.
+        Are you sure? This action cannot be undone. Members keep their membership account when administrator access is removed.
         </p>
         <div className="flex w-full justify-between gap-4 my-4 text-xs md:text-sm">
             <button className="py-2 px-4 w-[50%] whitespace-nowrap rounded-md font-semibold bg-warning text-white" onClick={e=>submit(e)}>Yes, Delete Admin</button>

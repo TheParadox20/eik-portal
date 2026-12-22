@@ -21,10 +21,10 @@ export default function Add({control, conference, mutate}){
         postData((_)=>{
             mutate();
             control('');
-        },{fullName,email, conference ,role},`/conference/member/add`)
+        },{fullName,email, conference ,role},`/conferences/${conference}/attendees`)
     }
 
-    const { data:roles, error, isLoading } = useSWR([`/conference/roles/${conference}`,{}], fetcher)
+    const { data:roles, error, isLoading } = useSWR([`/conferences/${conference}/roles`,{}], fetcher)
     if (isLoading) return <Spinner/>
     if (error) return <p>Error when fetching roles</p>
 

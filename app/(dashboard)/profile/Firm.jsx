@@ -3,10 +3,12 @@ import { useRouter } from "next/navigation"
 import { PrinterIcon, EllipsisVerticalIcon, PencilSquareIcon, XMarkIcon } from "@heroicons/react/24/outline"
 import Overlay from "@/app/ui/overlay"
 import Pay from "@/app/ui/Pay"
+import Attachments from "./Attachments"
 import FirmDetails from "@/app/ui/FirmDetails"
 import { useState, useEffect } from "react"
-import { getData } from "@/app/lib/data"
+import { postData, getData } from "@/app/lib/data"
 import { popupE } from "@/app/lib/trigger"
+import StartProfile from "./StartProfile"
 import useProfile from "@/app/lib/hooks/useProfile"
 import Spinner from "@/app/ui/Spinner"
 
@@ -37,20 +39,22 @@ function SectionHead({section, id}){
             }
         </div>
         <Overlay control={setOverlay} className={`${showOverlay?'flex items-center justify-center':'hidden'}`} >
+            {overlay==='Attachments' && <Attachments control={setOverlay} id={id} />}
             {overlay=='Basic Information'?<FirmDetails control={setOverlay} id={id} />:null}
         </Overlay>
         </>
     )
 }
-export default function Firm({id, role}){
+export default function Firm({id, account_type}){
     let [overlay, setOverlay] = useState('');
 
     let router = useRouter()
 
-    let { data:profile, isLoading, isError } = useProfile(id, role)
+    let { data:profile, isLoading, isError } = useProfile(id, account_type)
 
     if (isLoading) return <Spinner />
-    if (isError) return <>xxx</>
+    if (isError) return <p role="alert">Unable to load the profile.</p>
+    if (profile.incomplete) return <StartProfile member={profile} />
 
     let print = e => {
         e.preventDefault();
@@ -67,10 +71,10 @@ export default function Firm({id, role}){
         <>
         <header className="flex flex-col gap-y-2 md:flex-row md:items-center md:justify-between ml-2 my-4">
             <h1 className="my-2 ml-2 md:ml-0 text-primary font-bold text-4xl">Profile</h1>
-            <button className="flex items-center h-fit bg-secondary w-fit text-white font-semibold px-4 py-2 rounded-md justify-between text-sm" onClick={e=>print(e)}>
+            {profile.membership_approved_at && <button className="flex items-center h-fit bg-secondary w-fit text-white font-semibold px-4 py-2 rounded-md justify-between text-sm" onClick={e=>print(e)}>
                 <PrinterIcon className="h-6 w-6 mr-2" />
-                {profile['certificate']?'Print Certificate':'Print Certificate Request'}
-            </button>
+                {profile['certificate']?'Print Certificate':'Request Certificate'}
+            </button>}
         </header>
         <div className="mx-2">
             <section>
@@ -129,7 +133,7 @@ export default function Firm({id, role}){
                 </div>
             </section>
             <section>
-                <SectionHead section={'Attachments'}/>
+                <SectionHead section={'Attachments'} id={id}/>
                 {
                     profile.requirements != undefined &&
                     profile.requirements.map((file, index) => (
@@ -150,9 +154,9 @@ export default function Firm({id, role}){
                 </div>
                 <Pay title={'Annual Fees'} description={'Annual subscription fee'} amount={7500} email={profile.profile.email} phone={profile.profile.phone} name={profile.profile.name} />
                 <button className="text-primary mt-2 font-semibold text-right cursor-pointer text-lg hover:scale-105" onClick={e=>{
-                    getData((response)=>{
+                    postData((response)=>{
                         setOverlay('')
-                    }, '/request', {id})
+                    }, {id}, '/certificates')
                 }}>
                     Already paid? Proceed
                 </button>

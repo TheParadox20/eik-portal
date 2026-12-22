@@ -1,35 +1,37 @@
-import { useState, useEffect, useContext } from "react"
-import { Context } from "@/app/lib/ContextProvider"
+import { useState } from "react"
+import useSWR, {useSWRConfig} from "swr"
 import { XMarkIcon } from "@heroicons/react/24/outline"
 import File from "@/app/ui/File";
-import { getData, postFile } from "@/app/lib/data";
+import { deleteData, postFile, fetcher } from "@/app/lib/data";
 import { popupE } from "@/app/lib/trigger";
 
 export default function Attachments({control,id}){
-    let {Profile} = useContext(Context);
-    let [profile, setProfile] = Profile;
-    let [files, setFiles] = useState([]);
+    const {mutate} = useSWRConfig()
+    const {data: requirements} = useSWR(['/files/requirements', id ? {id} : {}], fetcher)
+    const [files, setFiles] = useState([])
+    const [busy, setBusy] = useState(false)
+    const refresh = () => mutate(key => Array.isArray(key) && key[0] === '/files/requirements')
 
-    useEffect(()=>{
-        console.log(profile)
-    },[])
-    
-    let deleteFile = (e,url)=>{
-        e.preventDefault();
-        getData((_)=>{
-            setProfile({...profile, requirements: profile.requirements.filter(requirement=>requirement.url!==url)})
-        }, '/file/delete/requirements', {url})
+    function deleteFile(e, file_id) {
+        e.preventDefault()
+        deleteData(refresh, {file_id, id}, '/files/requirements')
     }
 
-    let save = e=>{
-        e.preventDefault();
-        files.forEach(file => {
-            postFile((_)=>{},file,{
-                title:'Docs',
-                id
-            }, '/files/requirements')
-        });
-        popupE('ok', 'Success', 'Files uploaded')
+    async function save(e) {
+        e.preventDefault()
+        setBusy(true)
+        try {
+            const results = await Promise.all(files.map(file =>
+                postFile(() => {}, file, {title:'Docs', id}, '/files/requirements')))
+            await refresh()
+            setFiles(files.filter((_, i) => !results[i]?.url))
+            if (results.every(row => row?.url)) {
+                popupE('ok', 'Success', 'Files uploaded')
+                control('')
+            }
+        } finally {
+            setBusy(false)
+        }
     }
 
     return(
@@ -40,11 +42,11 @@ export default function Attachments({control,id}){
         </div>
 
         {
-            profile.requirements &&
-            profile.requirements.map((requirement, i)=>(
+            Array.isArray(requirements) &&
+            requirements.map((requirement, i)=>(
                 <div key={i} className="flex items-center justify-between my-2">
                     <div>{requirement.name}</div>
-                    <button onClick={e=>deleteFile(e,requirement.url)} className=" text-warning text-sm">Remove</button>
+                    <button onClick={e=>deleteFile(e,requirement.id)} className=" text-warning text-sm">Remove</button>
                 </div>
             ))
         }
@@ -54,7 +56,7 @@ export default function Attachments({control,id}){
         </div>
 
         <div className="flex md:float-right mt-4 md:mt-12 justify-between gap-4 my-4 text-sm">
-            <button onClick={e=>save(e)} className={`py-2 px-4 w-[50%] whitespace-nowrap rounded-md font-semibold bg-primary text-white`}>Save</button>
+            <button disabled={busy || !files.length} onClick={e=>save(e)} className={`py-2 px-4 w-[50%] whitespace-nowrap rounded-md font-semibold bg-primary text-white`}>Save</button>
             <button className="border-2 py-2 px-4 w-[50%] whitespace-nowrap rounded-md font-semibold" onClick={e=>control('')}>Cancel</button>
         </div>
     </div>

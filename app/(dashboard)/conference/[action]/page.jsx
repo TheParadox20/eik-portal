@@ -1,4 +1,5 @@
 'use client'
+import { putData } from "@/app/lib/data";
 
 import { useState, useRef, useEffect } from "react"
 import { useParams, useSearchParams } from "next/navigation";
@@ -52,7 +53,7 @@ function Roles({conference}){
         }
     });
 
-    const { data, error, isLoading } = useSWR([`/conference/roles/${conference?.id}`,{}], fetcher)
+    const { data, error, isLoading } = useSWR([`/conferences/${conference?.id}/roles`,{}], fetcher)
 
     const change = (e,next)=>{
         e.preventDefault();
@@ -72,7 +73,7 @@ function Roles({conference}){
         postFile(
             (response)=>{
                 if(response.success){
-                    postData(
+                    putData(
                         (response)=>{
                             if(response.success){
                                 change(e,true);
@@ -81,7 +82,7 @@ function Roles({conference}){
                         {
                             certificate_view_id: response?.data?.id,
                         },
-                        `/conference/roles/update/${data?.data?.[active]?.id}`
+                        `/conferences/${conference.id}/roles/${data?.data?.[active]?.id}`
                     )
                 }
             },
@@ -172,7 +173,7 @@ export default function CreateConferencePage(){
 
     let conferenceRef = useRef({});
 
-    const { data:conference } = useSWR([`/conference/${id}`,{}], fetcher,{
+    const { data:conference } = useSWR(id ? [`/conferences/${id}`,{}] : null, fetcher,{
         errorRetryInterval:600000000
     })
 
@@ -189,7 +190,8 @@ export default function CreateConferencePage(){
 
     const submit = (e)=>{
         e.preventDefault();
-        postData(
+        const saveConference = conference?.success ? putData : postData;
+        saveConference(
             (response)=>{
                 if(response.success)
                 postData(
@@ -200,11 +202,11 @@ export default function CreateConferencePage(){
                         }
                     },
                     {roles},
-                    `/conference/roles/${response?.data?.id}`
+                    `/conferences/${response?.data?.id}/roles`
                 )
             },
             {name,role,start,end},
-            `${conference?.success?`/conference/update/${conference?.data?.id}`:'/conference'}`
+            conference?.success ? `/conferences/${conference.data.id}` : '/conferences'
         )
     }
 

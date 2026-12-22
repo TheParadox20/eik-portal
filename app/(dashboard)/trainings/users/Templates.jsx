@@ -53,7 +53,7 @@ export default function Templates({control, training}){
     const [active, setActive] = useState(0);
     const [className, setClassName] = useState(defaultStyles);
 
-    const { data: roles, error, isLoading, mutate } = useSWR([`/training/roles/${training}`,{}], fetcher)
+    const { data: roles, error, isLoading, mutate } = useSWR([`/trainings/${training}/roles`,{}], fetcher)
     const role = roles?.data?.[active];
     const { data: view } = useSWR(role?.certificate_view_id ? [`/certificate-views/${role.certificate_view_id}`,{}] : null, fetcher)
 
@@ -105,7 +105,7 @@ export default function Templates({control, training}){
         postFile(
             (response)=>{
                 if(response?.success && response?.data?.id){
-                    postData(
+                    putData(
                         (r)=>{
                             if(r.success){
                                 popupE('ok','Success',`Certificate saved for ${role.Name}`)
@@ -113,7 +113,7 @@ export default function Templates({control, training}){
                             }
                         },
                         { certificate_view_id: response.data.id },
-                        `/training/roles/update/${role.id}`
+                        `/trainings/${training}/roles/${role.id}`
                     )
                 }
             },

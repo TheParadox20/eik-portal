@@ -1,8 +1,9 @@
 'use client'
+import {mutate} from "swr";
 import { useState, useEffect } from "react"
 import { XMarkIcon, PencilSquareIcon } from "@heroicons/react/24/outline"
 import Input from "./Input";
-import { getData, postData } from "@/app/lib/data";
+import { getData, putData } from "@/app/lib/data";
 
 export default function MemberDetails({control,id}){
     let [data, setData] = useState();
@@ -24,7 +25,7 @@ export default function MemberDetails({control,id}){
     let [photo, setPhoto] = useState();
 
     useEffect(()=>{
-       getData(setData, '/admin/member', {id})
+       getData(setData, `/members/${id}`, {})
     },[])
 
     useEffect(()=>{
@@ -73,7 +74,10 @@ export default function MemberDetails({control,id}){
             },
         }
         console.log('Sending :: ',data)
-        postData((_)=>{},data, '/admin/members')
+        putData(() => {
+            mutate(key => Array.isArray(key) && key[0]?.startsWith('/profile'))
+            control('')
+        },data, `/members/${id}`)
     }
 
     return(

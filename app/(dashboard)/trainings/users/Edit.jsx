@@ -3,21 +3,21 @@ import { useState } from "react"
 import useSWR from 'swr';
 import { XMarkIcon, UserPlusIcon } from "@heroicons/react/24/outline"
 import Input from "@/app/ui/Input"
-import { fetcher, postData } from "@/app/lib/data"
+import { fetcher, putData } from "@/app/lib/data"
 
-export default function Edit({control, data, training, mutate}){
+export default function Edit({control, data, eventId, training, mutate}){
     let [fullName, setFullName] = useState(data.Name)
     let [email, setEmail] = useState(data.Email)
     let [role, setRole] = useState(data.role_id ?? '')
 
-    const { data:roles } = useSWR([`/training/roles/${training}`,{}], fetcher)
+    const { data:roles } = useSWR([`/trainings/${training}/roles`,{}], fetcher)
 
     let submit = (e)=>{
         e.preventDefault();
-        postData((_)=>{
+        putData((_)=>{
             mutate();
             control('');
-        },{number:data.Number,fullName,email,role},'/training/member/edit')
+        },{number:data.Number,fullName,email,role},`/trainings/${eventId}/attendees/${data.id}`)
     }
     return(
         <div className="bg-white w-[80%] md:w-1/2 lg:w-1/3 2xl:w-[20%] py-1 px-4 rounded-lg">

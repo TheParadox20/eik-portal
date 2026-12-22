@@ -1,8 +1,9 @@
+import {mutate} from "swr";
 import { useState, useEffect } from "react"
 import Image from "next/image";
 import { XMarkIcon, PencilSquareIcon } from "@heroicons/react/24/outline"
 import Input from "./Input";
-import { getData, postData } from "@/app/lib/data";
+import { getData, putData } from "@/app/lib/data";
 
 export default function FirmDetails({control, id}){
     let [data, setData] = useState();
@@ -21,7 +22,7 @@ export default function FirmDetails({control, id}){
     let [practicing, setPracticing] = useState('');
 
     useEffect(()=>{
-        getData(setData, '/admin/firm', {id})
+        getData(setData, `/firms/${id}`, {})
      },[])
  
      useEffect(()=>{
@@ -62,7 +63,10 @@ export default function FirmDetails({control, id}){
             },
         }
         console.log('Sending :: ',data)
-        postData((_)=>{},data, '/admin/members')
+        putData(() => {
+            mutate(key => Array.isArray(key) && key[0]?.startsWith('/profile'))
+            control('')
+        },data, `/firms/${id}`)
     }
 
     return(

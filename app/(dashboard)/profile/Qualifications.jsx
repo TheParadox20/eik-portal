@@ -1,13 +1,14 @@
+import {mutate} from "swr";
 import { useState, useEffect } from "react"
 import useSWR from "swr";
 import Spinner from "@/app/ui/Spinner";
-import { fetcher, postData } from "@/app/lib/data";
+import { fetcher, putData } from "@/app/lib/data";
 import { Institutions } from '@/app/ui/Input'
 import { XMarkIcon } from "@heroicons/react/24/outline"
 
 export default function Qualifications({control,id}){
     let [education, setEducation] = useState([{}]);
-    const { data, isError, isLoading } = useSWR(['/profile/get/education',{id}], fetcher, {revalidateIfStale: false})
+    const { data, isError, isLoading } = useSWR(['/profile/sections/education',{id}], fetcher, {revalidateIfStale: false})
     useEffect(()=>{
         if(!isError && !isLoading && data) setEducation(data.education)
     },[isLoading, isError])
@@ -15,7 +16,10 @@ export default function Qualifications({control,id}){
 
     let submit = e=>{
         e.preventDefault();
-        postData((_)=>{},{education,id},'/profile/edit/education')
+        putData(() => {
+            mutate(key => Array.isArray(key) && key[0]?.startsWith('/profile'))
+            control('')
+        },{education,id},'/profile/sections/education')
     }
 
     return(

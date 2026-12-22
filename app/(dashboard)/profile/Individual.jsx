@@ -10,14 +10,15 @@ import Experience from "./Experience"
 import Introductory from "./Introductory"
 import Spinner from "@/app/ui/Spinner"
 import { useState, useEffect } from "react"
+import StartProfile from "./StartProfile"
 import useProfile from "@/app/lib/hooks/useProfile"
-import { getData, getFile } from "@/app/lib/data"
+import { postData, getData, getFile } from "@/app/lib/data"
 import { popupE } from "@/app/lib/trigger"
 import useUser from "@/app/lib/hooks/useUser";
 import History from "@/app/ui/History"
 
-let getAmount = (role) => {
-    switch (role) {
+let getAmount = (category) => {
+    switch (category) {
         case 'Student':
             return 500;
         case 'Affiliate':
@@ -82,7 +83,7 @@ function SectionHead({section, id}){
 
 const currentYear = new Date().getFullYear();
 
-export default function Individual({id,role}){
+export default function Individual({id,account_type}){
     let router = useRouter();
     let [overlay, setOverlay] = useState('');
 
@@ -97,10 +98,11 @@ export default function Individual({id,role}){
         }else setOverlay('Pay')
     }
 
-    let { data:profile, isLoading, isError } = useProfile(id, role)
+    let { data:profile, isLoading, isError } = useProfile(id, account_type)
 
     if (isLoading) return <Spinner />
-    if (isError) return <>xxx</>
+    if (isError) return <p role="alert">Unable to load the profile.</p>
+    if (profile.incomplete) return <StartProfile member={profile} />
 
     console.log(profile)
     
@@ -108,10 +110,10 @@ export default function Individual({id,role}){
         <>
         <header className="flex flex-col gap-y-2 md:flex-row md:items-center md:justify-between ml-2 my-4">
             <h1 className="my-2 ml-2 md:ml-0 text-primary font-bold text-4xl">Profile</h1>
-            <button className={`flex items-center h-fit bg-secondary w-fit text-white font-semibold px-4 py-2 rounded-md justify-between text-sm`} onClick={e=>print(e)}>
+            {profile.membership_approved_at && <button className={`flex items-center h-fit bg-secondary w-fit text-white font-semibold px-4 py-2 rounded-md justify-between text-sm`} onClick={e=>print(e)}>
                 <PrinterIcon className="h-6 w-6 mr-2" />
-                {(profile['certificate'] && profile['certificate']?.year==currentYear)?'Print Certificate':'Print Certificate Request'}
-            </button>
+                {(profile['certificate'] && profile['certificate']?.year==currentYear)?'Print Certificate':'Request Certificate'}
+            </button>}
         </header>
         <div className="mx-2 lg:text-sm 2xl:text-base">
             <section>
@@ -315,9 +317,9 @@ export default function Individual({id,role}){
                 <Pay title={'Annual Fees'} description={'Annual subscription fee'} amount={getAmount(profile.profile.category)} email={profile.profile.email} phone={profile.profile.phone} name={profile.profile.name} />
                 <div className="flex justify-end">
                     <button className="text-white bg-primary p-3 rounded-lg mt-5 font-semibold text-sm cursor-pointer hover:scale-105" onClick={e=>{
-                        getData((response)=>{
+                        postData((response)=>{
                             setOverlay('')
-                        }, '/request', {id})
+                        }, {id}, '/certificates')
                     }}>
                         Already paid? Proceed
                     </button>

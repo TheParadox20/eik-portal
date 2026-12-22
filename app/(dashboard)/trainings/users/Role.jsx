@@ -24,7 +24,7 @@ export default function Role({control, training}){
         }
         postData((_)=>{
             control('');
-        },{roles},`/training/roles/${training}`)
+        },{roles},`/trainings/${training}/roles`)
     }
     return(
         <div className="bg-white w-[80%] md:w-1/2 lg:w-1/3 2xl:w-[20%] py-1 px-4 rounded-lg">

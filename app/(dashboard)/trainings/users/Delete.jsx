@@ -1,13 +1,12 @@
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline"
-import { getData } from "@/app/lib/data";
+import { deleteData } from "@/app/lib/data";
 import { popupE } from "@/app/lib/trigger";
 
-export default function Delete({control, data}){
+export default function Delete({control, data, eventId, mutate}){
     let submit = e=>{
         e.preventDefault();
         popupE('ok', 'processing', 'Please wait...')
-        getData((_)=>{}, '/training/member/delete', {number:data.Number})
-        control('');
+        deleteData(() => { mutate(); control('') }, {}, `/trainings/${eventId}/attendees/${data.id}`)
     }
 
     return(

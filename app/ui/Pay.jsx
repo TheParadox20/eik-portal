@@ -80,7 +80,7 @@ export default function Pay({title, description, amount, email, phone, name, ren
                     'Content-Type': 'application/json',
                 },
                 body: invoice ? undefined : JSON.stringify({
-                    phone: String(inputPhone ?? '').replace(/[\s()-]/g, ''), email: inputEmail, amount, AccountReference: title,
+                    phone: String(inputPhone ?? '').replace(/[\s()-]/g, ''), email: inputEmail, beneficiary_email: email, amount, AccountReference: title,
                 }),
             });
             if (!response.ok) {

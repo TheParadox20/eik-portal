@@ -10,11 +10,11 @@ export default function Request() {
     let send = (e) => {
         e.preventDefault()
         
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/recover?email=${email}`).then(res => res.json()).then(data => {
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/password-reset-requests`, { method: "POST", headers: { "Accept": "application/json", "Content-Type": "application/json" }, body: JSON.stringify({email}) }).then(res => res.json()).then(data => {
             console.log(data)
             if(data.success) popupE('ok', 'Success', data.success)
-            if(data.error){
-                popupE('error', 'Error', data.error)
+            if(data.error || data.message){
+                popupE('error', 'Error', data.error || data.message)
             }
         }).catch(err => popupE('error', 'Error', "Server error"))
     }

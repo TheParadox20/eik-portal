@@ -1,16 +1,20 @@
+import {mutate} from "swr";
 import { useState, useEffect, useContext } from "react"
 import useSWR from "swr";
 import Spinner from "@/app/ui/Spinner";
 import { XMarkIcon } from "@heroicons/react/24/outline"
 import { Organizations } from '@/app/ui/Input'
-import { fetcher, postData } from "@/app/lib/data";
+import { fetcher, putData } from "@/app/lib/data";
 
 export default function Experience({control,id}){
     let [organizations, setOrganizations] = useState([{id}]);
-    const { data, isError, isLoading } = useSWR(['/profile/get/profession',{id}], fetcher, {revalidateIfStale: false})
+    const { data, isError, isLoading } = useSWR(['/profile/sections/profession',{id}], fetcher, {revalidateIfStale: false})
     let submit = e=>{
         e.preventDefault();
-        postData((_)=>{},{profession:organizations,id},'/profile/edit/profession')
+        putData(() => {
+            mutate(key => Array.isArray(key) && key[0]?.startsWith('/profile'))
+            control('')
+        },{profession:organizations,id},'/profile/sections/profession')
     }
     useEffect(()=>{
         if(!isError && !isLoading && data) setOrganizations(data.profession)

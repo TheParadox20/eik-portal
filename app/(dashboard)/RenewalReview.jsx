@@ -34,7 +34,7 @@ export default function RenewalReview({year, onClose, onContinue}) {
             const form = new FormData();
             form.append('file_count', String(files.length));
             files.forEach(file => form.append('documents[]', file));
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/membership/renewal/review`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/renewal-reviews`, {
                 method: 'POST',
                 headers: {Authorization: `Bearer ${load('token')}`, Accept: 'application/json'},
                 body: form,

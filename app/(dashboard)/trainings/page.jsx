@@ -17,7 +17,7 @@ export default function Page() {
     let [overlay, setOverlay] = useState('');
     let [active, setActive] = useState('');
 
-    const { data:trainings, error, isLoading } = useSWR(['/training/all',{}], fetcher)
+    const { data:trainings, error, isLoading, mutate } = useSWR(['/trainings',{}], fetcher)
     if (isLoading) return <Spinner/>
     if (error) return <p>Error when fetching trainings</p>
     
@@ -65,19 +65,19 @@ export default function Page() {
             trainings.data.map((training,i)=>{
                 return(
                     <div key={i} className='shadow-md rounded-xl shadow-gray-400 relative my-9 p-3 flex md:w-4/5 mx-auto'>
-                        <button className='absolute right-0' onClick={e=>{active==training.Name?setActive(''):setActive(training.Name)}}><EllipsisVerticalIcon className='w-7 h-7'/></button>
+                        <button className='absolute right-0' onClick={e=>{active==training.id?setActive(''):setActive(training.id)}}><EllipsisVerticalIcon className='w-7 h-7'/></button>
                         <div className=''>
                             <h3 className='font-bold text-xl mb-4 text-primary'>{training.Name}</h3>
                             <img src='/Training2.jpeg' className='mb-4'/>
                             <p className=''>{training.StartDate}</p>
                         </div>
                         {
-                            active == training.Name &&
+                            active == training.id &&
                             <div className="absolute bg-white border-t-2 shadow-lg right-3 top-10 px-5 p-2 rounded-b-lg">
                                 <Link className='flex items-center my-2 hover:font-semibold gap-1' href={`/trainings/users?id=${training.id}`}><UserIcon className='w-5 h-5'/> Attendees</Link>
                                 <button onClick={()=>handleModify(training.id)} className='flex items-center my-2 hover:font-semibold gap-1'><PencilSquareIcon className='w-5 h-5'/><span>Modify</span></button>
                                 <a className='flex items-center my-2 hover:font-semibold gap-1' href={`https://elearning.eik.co.ke/course/${training.Name}`} target='blank'><EyeIcon className='w-5 h-5'/> Preview</a>
-                                <button className='flex items-center my-2 hover:font-semibold gap-1 text-warning' onClick={e=>setOverlay('delete')}><TrashIcon className='w-5 h-5'/><span>Delete</span></button>
+                                <button className='flex items-center my-2 hover:font-semibold gap-1 text-warning' onClick={e=>setOverlay(training)}><TrashIcon className='w-5 h-5'/><span>Delete</span></button>
                             </div>
                         }
                     </div>
@@ -86,7 +86,7 @@ export default function Page() {
         }
         </div>
         <Overlay control={setOverlay} className={`${overlay!=''?'flex items-center justify-center':'hidden'}`} >
-            {overlay === 'delete' && <Delete control={setOverlay} />}
+            {overlay && <Delete control={setOverlay} event={overlay} mutate={mutate} />}
         </Overlay>
     </main>
     );

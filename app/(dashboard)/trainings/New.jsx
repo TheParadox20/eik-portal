@@ -12,7 +12,7 @@ export default function New({control}){
     let submit = e=>{
         e.preventDefault();
         console.log('submitting')
-        postData((_)=>{},{name, info, start, end}, '/training/create')
+        postData((_)=>{},{name, info, start, end}, '/trainings')
         control('');
     }
 

@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react"
 import Head from '@/app/ui/head';
 import Overlay from "@/app/ui/overlay";
+import {staffRoles} from './StaffRoles';
 import Edit from "./Edit";
 import Delete from "./Delete";
 import New from "./New";
@@ -13,7 +14,7 @@ export default function Page(){
     let Search = useState("");
     let Genesis = useState(0);
     let [total, setTotal] = useState(0);
-    let TH = ['Full name', 'Username', 'Email']
+    let TH = ['Full name', 'Username', 'Email', 'Staff roles']
     let Sort = useState(TH[0]);
     let [showOverlay, setShowOverlay] = useState(false);
     let [overlay, setOverlay] = useState('');
@@ -22,18 +23,16 @@ export default function Page(){
     
     let [data, setData] = useState([]);
 
+    const [limit] = Range
+    const [search] = Search
+    const [offset] = Genesis
     useEffect(()=>{
-        getData((response)=>{
+        if (overlay) return
+        getData(response=>{
             setData(response.admins)
             setTotal(response.count)
-        }, '/admins', {search:Search[0], limit:Range[0], Genesis:Genesis[0], count:true})
-    },[])
-    useEffect(()=>{},[Sort[0]])
-    useEffect(()=>{
-        if (Range[0] > data.length) getData(setData, '/admins', {search:Search[0], limit:Range[0], Genesis:Genesis[0]})
-        if (Search[0].length > 3) getData(setData, '/admins', {search:Search[0], limit:Range[0], Genesis:Genesis[0]})
-        else getData(setData, '/admins', {search:Search[0], limit:Range[0], Genesis:Genesis[0]})
-    },[Range[0],Search[0], Genesis[0]])
+        }, '/admins', {search, limit, Genesis:offset, count:true})
+    },[overlay, limit, search, offset])
     useEffect(()=>{
         if (overlay=='') setShowOverlay(false)
         else setShowOverlay(true)
@@ -70,6 +69,7 @@ export default function Page(){
                                     <td className="px-6 py-4 whitespace-nowrap">{data['name']}</td>
                                     <td className="px-6 py-4 whitespace-nowrap">{data['username']}</td>
                                     <td className="px-6 py-4 whitespace-nowrap">{data['email']}</td>
+                                    <td className="px-6 py-4">{data.roles.map(role=>staffRoles[role.name]).filter(Boolean).join(', ')}</td>
                                     </>
                                 }
                                 <td onClick={e=>setUserID(data['id'])} className="px-6 py-4 whitespace-nowrap relative">

@@ -133,7 +133,7 @@ export default function Page() {
                 password: password,
                 name: `${name} ${last}`,
                 username: username,
-                role: 'Individual',
+                account_type: 'Individual',
                 nema: nema,
                 practicing: practicing,
                 profile:{

@@ -5,79 +5,88 @@ import {RectangleGroupIcon, GlobeAltIcon, UserPlusIcon, Square3Stack3DIcon, User
 
 export default function SideNav({control, user, onLogout}){
     let pathname = usePathname();
+    const can = permission => user.permissions.includes(permission)
+    const member = user.roles.includes('individual') || user.roles.includes('firm')
+    const reviewer = user.permissions.some(permission => permission.startsWith('reviews.'))
     let links = [
+        {
+            name: "Approvals",
+            icon: Square3Stack3DIcon,
+            href: "/approvals",
+            visible: member || reviewer,
+        },
 
         {
             name: "Home",
             icon: HomeIcon,
-            href: "/",
-            roles:['Firm','Individual']
+            href: can("reports.view") ? "/membership" : "/",
+            visible: member && user.membership_approved_at
         },
         {
             name: "Profile",
             icon: UserCircleIcon,
             href: "/profile",
-            roles:['Firm','Individual']
+            visible: member
         },
         {
             name: "Account",
             icon: CreditCardIcon,
             href: "/account",
-            roles:['Firm','Individual']
+            visible: member && user.membership_approved_at
         },
         {
             name: "Dashboard",
             icon: RectangleGroupIcon,
             href: "/",
-            roles:['Admin']
+            visible: can("reports.view")
         },
         {
             name: "Admins",
             icon: UserPlusIcon,
             href: "/admins",
-            roles:['Admin']
+            visible: can("admins.manage")
         },
         {
             name: "User Logs",
             icon: Square3Stack3DIcon,
             href: "/logs",
-            roles:['Admin']
+            visible: can("reports.view")
         },
         {
             name: "Members",
             icon: UserGroupIcon,
             href: "/members",
-            roles:['Admin','Firm']
+            visible: can("members.manage") || (user.roles.includes("firm") && user.membership_approved_at)
         },
         {
             name: "Firms",
             icon: BuildingLibraryIcon,
             href: "/firms",
-            roles:['Admin']
+            visible: can("members.manage")
         },
         {
             name: "Certificates",
             icon: AcademicCapIcon,
             href: "/certificates",
-            roles:['Admin']
+            visible: can("certificates.manage")
         },
         {
             name: "Payments",
             icon: CurrencyDollarIcon,
             href: "/payments",
-            roles:['Admin']
+            visible: can("payments.view")
         },
         {
             name: "Trainings",
             icon: NewspaperIcon,
             href: "/trainings",
-            roles:['Admin']
+            visible: can("events.manage")
         },
         {
             name: "Conferences",
             icon: GlobeAltIcon,
             href: "/conference",
-            roles:['Admin']
+            visible: can("events.manage")
         },
     ]
 
@@ -85,7 +94,7 @@ export default function SideNav({control, user, onLogout}){
     <img className="w-48" src="/logo10.jpeg" alt="" />
     {
         links.map((link, index) => {
-            if(link.roles.includes(user.role)){
+            if(link.visible){
                 return(
                     <Link key={index} href={link.href} onClick={e=>control(false)}>
                         <div className={`flex items-center p-4 lg:p-2 2xl:p-4 ${pathname === link.href ? ' border-l-8 border-primary text-primary bg-tertiary bg-opacity-10' : ''}`}>
@@ -97,7 +106,7 @@ export default function SideNav({control, user, onLogout}){
             }
         })
     }
-        <button className="flex items-center text-warning absolute bottom-10 2xl:bottom-20 ml-4" onClick={onLogout}>
+        <button className="flex items-center text-warning my-4 ml-4" onClick={onLogout}>
             <ArrowLeftEndOnRectangleIcon className="w-6 h-8 mr-2"/>
             Logout
         </button>

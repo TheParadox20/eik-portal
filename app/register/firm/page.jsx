@@ -92,7 +92,7 @@ export default function Page() {
                 email: email,
                 password: password,
                 name: firmName,
-                role: 'Firm',
+                account_type: 'Firm',
                 nema: nema,
                 practicing: practicing,
                 profile:{

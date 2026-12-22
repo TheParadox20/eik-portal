@@ -61,9 +61,9 @@ export function Institutions({data, setData}){
     }
     let modify = (e, i) => {
         e.preventDefault();
-        setTitle(data[i].institution)
-        setInstitution(data[i].Certification)
-        setCourse(data[i].Title)
+        setTitle(data[i].Title)
+        setInstitution(data[i].institution)
+        setCourse(data[i].Certification)
         setStartDate(data[i].start)
         setEndDate(data[i].end)
         remove(e,i);

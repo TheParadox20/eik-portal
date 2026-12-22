@@ -71,7 +71,7 @@ export default function Page(){
                 start: start,
                 end: end
             },
-            '/training/create'
+            '/trainings'
         )
     }
 

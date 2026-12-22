@@ -12,8 +12,8 @@ export default function Reset({token}){
         fetch(`${process.env.NEXT_PUBLIC_API_URL}/recover/${token}`).then(res => res.json()).then(data => {
             console.log(data)
             if(data.success) popupE('ok', 'Success', data.success)
-            if(data.error){
-                popupE('error', 'Error', data.error)
+            if(data.error || data.message){
+                popupE('error', 'Error', data.error || data.message)
             }
         }).catch(err => popupE('error', 'Error', "Server error"))
     },[])
@@ -23,11 +23,12 @@ export default function Reset({token}){
         fetch(`${process.env.NEXT_PUBLIC_API_URL}/recover`, {
             method: 'POST',
             headers: {
+                'Accept': 'application/json',
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
                 token:token,
-                password:password
+                password_confirmation:confirm, password:password
             })
         }).then(res => res.json()).then(data => {
             console.log(data)
@@ -35,8 +36,8 @@ export default function Reset({token}){
                 popupE('ok', 'Success', data.success)
                 router.push('/login');
             }
-            if(data.error){
-                popupE('error', 'Error', data.error)
+            if(data.error || data.message){
+                popupE('error', 'Error', data.error || data.message)
             }
         }).catch(err => popupE('error', 'Error', "Server error"))
     }

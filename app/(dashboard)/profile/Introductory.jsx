@@ -1,19 +1,23 @@
+import {mutate} from "swr";
 import { useState, useEffect } from "react"
 import useSWR from "swr";
 import Spinner from "@/app/ui/Spinner";
 import { XMarkIcon } from "@heroicons/react/24/outline"
 import Quill from "@/app/ui/Quill";
-import { postData, fetcher } from "@/app/lib/data";
+import { putData, fetcher } from "@/app/lib/data";
 
 export default function Introductory({control, id}){
-    const { data, isError, isLoading } = useSWR(['/profile/get/bio',{id}], fetcher, {revalidateIfStale: false})
+    const { data, isError, isLoading } = useSWR(['/profile/sections/bio',{id}], fetcher, {revalidateIfStale: false})
     let [note, setNote] = useState('');
     useEffect(()=>{
         if(!isError && !isLoading) setNote(data.bio)
     },[isLoading, isError])
     let submit = e=>{
         e.preventDefault();
-        postData((_)=>{},{bio:note,id},'/profile/edit/bio')
+        putData(() => {
+            mutate(key => Array.isArray(key) && key[0]?.startsWith('/profile'))
+            control('')
+        },{bio:note,id},'/profile/sections/bio')
     }
 
     return(

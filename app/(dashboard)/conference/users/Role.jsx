@@ -12,7 +12,7 @@ export default function Role({control, conference}){
         e.preventDefault();
         postData((_)=>{
             control('');
-        },{roles },`/conference/roles/${conference}`)
+        },{roles },`/conferences/${conference}/roles`)
     }
     return(
         <div className="bg-white max-w-[60vw] py-1 px-4 rounded-lg">

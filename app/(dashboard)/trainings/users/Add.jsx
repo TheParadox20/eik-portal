@@ -10,14 +10,14 @@ export default function Add({control, training, mutate}){
     let [email, setEmail] = useState('')
     let [role, setRole] = useState('')
 
-    const { data:roles } = useSWR([`/training/roles/${training}`,{}], fetcher)
+    const { data:roles } = useSWR([`/trainings/${training}/roles`,{}], fetcher)
 
     let submit = (e)=>{
         e.preventDefault();
         postData((_)=>{
             mutate();
             control('');
-        },{fullName,email, training, role},'/training/member/add')
+        },{fullName,email, training, role},`/trainings/${training}/attendees`)
     }
     return(
         <div className="bg-white w-[80%] md:w-1/2 lg:w-1/3 2xl:w-[20%] py-1 px-4 rounded-lg">

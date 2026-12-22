@@ -2,18 +2,18 @@
 import { useState } from "react"
 import { XMarkIcon, UserPlusIcon } from "@heroicons/react/24/outline"
 import Input from "@/app/ui/Input"
-import { postData } from "@/app/lib/data"
+import { putData } from "@/app/lib/data"
 
-export default function Edit({control, data, mutate}){
+export default function Edit({control, data, eventId, mutate}){
     console.log(data)
     let [fullName, setFullName] = useState(data.Name)
     let [email, setEmail] = useState(data.Email)
     let submit = (e)=>{
         e.preventDefault();
-        postData((_)=>{
+        putData((_)=>{
             mutate();
             control('');
-        },{number:data.Number,fullName,email},'/training/member/edit')
+        },{number:data.Number,fullName,email},`/conferences/${eventId}/attendees/${data.id}`)
     }
     return(
         <div className="bg-white max-w-[60vw] py-1 px-4 rounded-lg">

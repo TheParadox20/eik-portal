@@ -8,8 +8,8 @@ import Firm from "./Firm";
 export default function Page(){
     const { user, isLoading, isError } = useUser()
     let params = useSearchParams();
-    let id = params.get('id');
-    let role = params.get('role');
+    let id = params.get('id') || user?.id;
+    let account_type = params.get('account_type') ?? params.get('role') ?? user?.account_type;
 
     if (isLoading) return <Spinner />
     if (isError) return <>contact admin at <a href="mailto:developers@eik.co.ke">developers@eik.co.ke</a></>
@@ -18,8 +18,8 @@ export default function Page(){
 
     return(
         <>
-        {(user.role=='Individual' || role=='Individual') &&<Individual id={id} role={role}/>}
-        {(user.role=='Firm' || role=='Firm') && <Firm id={id} role={role}/>}
+        {(account_type=='Individual') &&<Individual id={id} account_type={account_type}/>}
+        {(account_type=='Firm') && <Firm id={id} account_type={account_type}/>}
         </>
     )
 }

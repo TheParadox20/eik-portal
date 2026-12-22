@@ -25,11 +25,12 @@ export default function Users(){
     let [overlay, setOverlay] = useState('');
     let [selection, setSelection] = useState([]);
     let [filtered, setFiltered] = useState([]);
+    const [selected, setSelected] = useState(null);
     let [optionsAt, setOptionsAt] = useState(-1);
     let [csv, setCSV] = useState([]);
     let [massAction, setMassAction] = useState(false);
 
-    const { data, error, isError, isLoading, mutate } = useSWR([`/conference/attendee/${id}`,{}], fetcher)
+    const { data, error, isError, isLoading, mutate } = useSWR([`/conferences/${id}/attendees`,{}], fetcher)
 
     useEffect(()=>{
         if(csv.length>0){
@@ -38,11 +39,11 @@ export default function Users(){
                     console.log(response)
                     if(response.data){
                         postData((response)=>{
-                            mutate(response.data)
+                            mutate()
                         },{
                             data:response.data,
                             conference:id
-                        },'/conference/members')
+                        },`/conferences/${id}/attendee-imports`)
                     }
                     setCSV([])
                     setOverlay('')
@@ -60,9 +61,6 @@ export default function Users(){
 
     useEffect(()=>{
         console.log('Genesis:',Genesis[0])
-        // if (Range[0] > data.length) getData(setData, '/training/attendee', {search:Search[0], limit:Range[0], Genesis:Genesis[0]})
-        // if (Search[0].length > 3) getData(setData, '/training/attendee', {search:Search[0], limit:Range[0], Genesis:Genesis[0]})
-        // else getData(setData, '/training/attendee', {search:Search[0], limit:Range[0], Genesis:Genesis[0]})
     },[Range[0],Search[0], Genesis[0]])
 
     let onRowClick = (e, index)=>{
@@ -98,7 +96,7 @@ export default function Users(){
     let email = (e)=>{
         e.preventDefault();
         filtered.forEach(participant => {
-            getData((_)=>{},`/conference/email/${participant?.id}`,{})
+            postData(()=>{}, {}, `/conference/email/${participant.id}`)
         });
     }
 
@@ -159,13 +157,13 @@ export default function Users(){
                                         <td className="px-6 py-4 whitespace-nowrap">{data['role']?.Name}</td>
                                         <td className="px-6 py-4 whitespace-nowrap">{data['Number']}</td>
                                         <td className="px-6 py-4 whitespace-nowrap relative">
-                                            <button onClick={e=>setOptionsAt(index)}>
+                                            <button onClick={()=>{ setSelected(data); setOptionsAt(index) }}>
                                                 <EllipsisVerticalIcon className="w-6 h-6"/>
                                             </button>
                                             {
                                                 optionsAt === index &&
                                                 <div className={`flex shadow-xl p-4 absolute z-50 right-12 md:right-20 bg-white flex-col gap-y-4 top-2 ${true?'block':'hidden'}`}>
-                                                    <a target="blank" href={`${process.env.NEXT_PUBLIC_BASE_URL}/view/certificates/conference/${data?.id}`} className="flex gap-x-2">
+                                                    <a target="blank" href={data.preview_url} className="flex gap-x-2">
                                                         <EyeIcon className="w-6 h-6"/>
                                                         Preview Certificate
                                                     </a>
@@ -209,8 +207,8 @@ export default function Users(){
                 {overlay === 'add' && <Add control={setOverlay} conference={id} mutate={mutate} />}
                 {overlay === 'role' && <Role control={setOverlay} conference={id} />}
                 {overlay === 'upload' && <Upload control={setOverlay} csv={csv} setCSV={setCSV} />}
-                {overlay === 'delete' && <Delete control={setOverlay} data={data[optionsAt]} />}
-                {overlay === 'edit' && <Edit control={setOverlay} mutate={mutate} data={data[optionsAt]} />}
+                {overlay === 'delete' && <Delete mutate={mutate} control={setOverlay} data={selected} eventId={id} />}
+                {overlay === 'edit' && <Edit control={setOverlay} mutate={mutate} data={selected} eventId={id} />}
             </Overlay>
         </div>
     )
