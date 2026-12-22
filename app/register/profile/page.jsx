@@ -34,7 +34,7 @@ export function Individual(){
                 <Input value={postal} setValue={setPostal} placeholder={'1234-4321'} type={'text'} name={'Postal Address'}/>
                 <Input value={town} setValue={setTown} placeholder={'Town'} type={'text'} name={'Town'}/>
                 <Input value={county} setValue={setCounty} placeholder={'County'} type={'text'} name={'County'}/>
-                <Input value={nema} setValue={setNema} placeholder={'AXR/321'} type={'text'} name={'NEMA'}/>
+                {/* <Input value={nema} setValue={setNema} placeholder={'AXR/321'} type={'text'} name={'NEMA'}/> */}
                 <Input value={phone} setValue={setPhone} placeholder={'0712345678'} type={'phone'} name={'Phone number'}/>
             </div>
             <div className='flex flex-col gap-x-6 gap-y-4 md:gap-y-8 md:flex-row mt-4 md:mt-8'>
