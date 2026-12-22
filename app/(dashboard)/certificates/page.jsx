@@ -1,4 +1,5 @@
 'use client'
+import useUser from '@/app/lib/hooks/useUser'
 import { useState, useEffect } from "react"
 import Head from '@/app/ui/head';
 import Overlay from "@/app/ui/overlay";
@@ -9,6 +10,7 @@ import { getData } from "@/app/lib/data";
 import { popupE } from "@/app/lib/trigger";
 
 export default function Page(){
+    const canManage = useUser().user?.permissions.includes('certificates.manage')
     let Range = useState(20);
     let Search = useState("");
     let Genesis = useState(0);
@@ -82,10 +84,10 @@ export default function Page(){
                                                 <ArrowDownTrayIcon className="w-6 h-6"/>
                                                 Download
                                             </button>
-                                            <button className="flex gap-x-2 text-warning" onClick={e=>setOverlay('delete')}>
+                                            {canManage && <button className="flex gap-x-2 text-warning" onClick={e=>setOverlay('delete')}>
                                                 <TrashIcon className="w-6 h-6"/>
                                                 Delete Certificate
-                                            </button>
+                                            </button>}
                                         </div>
                                     }
                                 </td>

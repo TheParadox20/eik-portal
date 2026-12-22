@@ -12,7 +12,7 @@ import StartProfile from "./StartProfile"
 import useProfile from "@/app/lib/hooks/useProfile"
 import Spinner from "@/app/ui/Spinner"
 
-function SectionHead({section, id}){
+function SectionHead({section, id, canEdit}){
     let [showEdit, setShowEdit] = useState(false);
     let [showOverlay, setShowOverlay] = useState(false);
     let [overlay, setOverlay] = useState('');
@@ -25,11 +25,11 @@ function SectionHead({section, id}){
         <>
         <div onClick={e=>{showEdit?setShowEdit(false):null}} className="flex justify-between border-b-2 py-4 my-4 mx-2 relative">
             <h3 className="font-bold text-lg">{section}</h3>
-            <button onClick={e=>setShowEdit(!showEdit)}>
+            {canEdit && <button onClick={e=>setShowEdit(!showEdit)}>
                 <EllipsisVerticalIcon className="h-6 w-6" />
-            </button>
+            </button>}
             {
-                showEdit &&
+                canEdit && showEdit &&
                 <div onClick={e=>setShowEdit(false)} className={`flex absolute z-50 right-4 top-10 md:right-0 bg-white flex-col gap-y-4 ${true?'block':'hidden'}`}>
                     <div className="flex gap-x-2" onClick={e=>setOverlay(section)}>
                         <PencilSquareIcon className="w-6 h-6"/>
@@ -54,7 +54,7 @@ export default function Firm({id, account_type}){
 
     if (isLoading) return <Spinner />
     if (isError) return <p role="alert">Unable to load the profile.</p>
-    if (profile.incomplete) return <StartProfile member={profile} />
+    if (profile.incomplete) return profile.can_update ? <StartProfile member={profile} /> : <p>This profile is incomplete.</p>
 
     let print = e => {
         e.preventDefault();
@@ -71,14 +71,14 @@ export default function Firm({id, account_type}){
         <>
         <header className="flex flex-col gap-y-2 md:flex-row md:items-center md:justify-between ml-2 my-4">
             <h1 className="my-2 ml-2 md:ml-0 text-primary font-bold text-4xl">Profile</h1>
-            {profile.membership_approved_at && <button className="flex items-center h-fit bg-secondary w-fit text-white font-semibold px-4 py-2 rounded-md justify-between text-sm" onClick={e=>print(e)}>
+            {profile.membership_approved_at && (profile.can_update || profile.certificate?.verified) && <button className="flex items-center h-fit bg-secondary w-fit text-white font-semibold px-4 py-2 rounded-md justify-between text-sm" onClick={e=>print(e)}>
                 <PrinterIcon className="h-6 w-6 mr-2" />
                 {profile['certificate']?'Print Certificate':'Request Certificate'}
             </button>}
         </header>
         <div className="mx-2">
             <section>
-                <SectionHead section={'Basic Information'} id={id}/>
+                <SectionHead canEdit={profile.can_update} section={'Basic Information'} id={id}/>
                 <div className="flex flex-col gap-x-3 md:flex-row w-full">
                     <div className="w-32 md:w-64 h-fit relative mr-4 mb-4">
                     {
@@ -133,7 +133,7 @@ export default function Firm({id, account_type}){
                 </div>
             </section>
             <section>
-                <SectionHead section={'Attachments'} id={id}/>
+                <SectionHead canEdit={profile.can_update} section={'Attachments'} id={id}/>
                 {
                     profile.requirements != undefined &&
                     profile.requirements.map((file, index) => (

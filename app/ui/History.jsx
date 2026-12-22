@@ -3,7 +3,7 @@ import { useState } from "react";
 import { fetcher, getFile } from "@/app/lib/data";
 import { popupE } from "@/app/lib/trigger";
 
-export default function History({id}) {
+export default function History({id, canEdit}) {
     let [selected, setSelected] = useState(null)
     const { data, error, isLoading } = useSWR(['/profile/membership',{id}], fetcher)
 
@@ -47,8 +47,8 @@ export default function History({id}) {
                                 </td>
                                 <div className={`bg-white z-30 space-y-3 absolute right-20 top-2 shadow-xl py-4 px-1 rounded-xl ${selected==index?'block':'hidden'}`}>
                                     <button onClick={e=>download(e)} className="block w-full text-left py-2 px-4 rounded-md hover:bg-secondary hover:text-white">Download certificate</button>
-                                    <button className="block w-full text-left py-2 px-4 rounded-md hover:bg-secondary hover:text-white">Initiate payment</button>
-                                    <button className="block w-full text-left py-2 px-4 rounded-md hover:bg-secondary hover:text-white">Waiver</button>
+                                    {canEdit && <button className="block w-full text-left py-2 px-4 rounded-md hover:bg-secondary hover:text-white">Initiate payment</button>}
+                                    {canEdit && <button className="block w-full text-left py-2 px-4 rounded-md hover:bg-secondary hover:text-white">Waiver</button>}
                                 </div>
                             </tr>
                         )

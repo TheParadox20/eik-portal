@@ -1,4 +1,5 @@
 'use client'
+import useUser from '@/app/lib/hooks/useUser'
 import { useState } from 'react';
 import Link from 'next/link';
 import useSWR from 'swr';
@@ -9,6 +10,7 @@ import Overlay from '@/app/ui/overlay';
 import Delete from './Delete';
 
 export default function Page() {
+    const canManage = useUser().user?.permissions.includes('events.manage')
     let [search, setSearch] = useState('')
     let [overlay, setOverlay] = useState('');
     let [active, setActive] = useState('');
@@ -26,7 +28,7 @@ export default function Page() {
                     <MagnifyingGlassIcon className="w-4 h-4 2xl:w-6 2xl:h-6 mx-2 mr-3"/>
                     <input className="bg-tertiary bg-opacity-5 active:bg-none active:border-none w-full text-xs 2xl:text-base" type="text" name="" id="" placeholder={'Search'} value={search} onChange={e=>setSearch(e.target.value)} />
                 </div>
-                <Link href={'/conference/create'} className='flex items-center bg-secondary text-white px-4 py-2 rounded-md font-semibold gap-2'> <PlusIcon className='w-5 h-5'/> New Conference</Link>
+                {canManage && <Link href={'/conference/create'} className='flex items-center bg-secondary text-white px-4 py-2 rounded-md font-semibold gap-2'> <PlusIcon className='w-5 h-5'/> New Conference</Link>}
             </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2">
@@ -44,8 +46,8 @@ export default function Page() {
                             active == conference.id &&
                             <div className="absolute bg-white border-t-2 shadow-lg right-3 top-10 px-5 p-2 rounded-b-lg">
                                 <Link className='flex items-center my-2 hover:font-semibold gap-1' href={`/conference/users?id=${conference.id}`}><UserIcon className='w-5 h-5'/> Attendees</Link>
-                                <Link href={`/conference/modify?id=${conference.id}`} className='flex items-center my-2 hover:font-semibold gap-1'><PencilSquareIcon className='w-5 h-5'/><span>Modify</span></Link>
-                                <button className='flex items-center my-2 hover:font-semibold gap-1 text-warning' onClick={e=>setOverlay(conference)}><TrashIcon className='w-5 h-5'/><span>Delete</span></button>
+                                {canManage && <Link href={`/conference/modify?id=${conference.id}`} className='flex items-center my-2 hover:font-semibold gap-1'><PencilSquareIcon className='w-5 h-5'/><span>Modify</span></Link>}
+                                {canManage && <button className='flex items-center my-2 hover:font-semibold gap-1 text-warning' onClick={e=>setOverlay(conference)}><TrashIcon className='w-5 h-5'/><span>Delete</span></button>}
                             </div>
                         }
                     </div>

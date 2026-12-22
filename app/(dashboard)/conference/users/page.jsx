@@ -1,4 +1,5 @@
 'use client'
+import useUser from '@/app/lib/hooks/useUser'
 import { useState, useEffect } from "react";
 import { UserCircleIcon, PlusIcon, EllipsisVerticalIcon, TrashIcon, ArrowDownTrayIcon, AtSymbolIcon, EyeIcon } from "@heroicons/react/24/outline";
 import { useSearchParams } from "next/navigation";
@@ -14,6 +15,7 @@ import Edit from "./Edit";
 import Role from "./Role";
 
 export default function Users(){
+    const canManage = useUser().user?.permissions.includes('events.manage')
     let params = useSearchParams();
     let id = params.get('id')
     let Range = useState(20);
@@ -106,11 +108,13 @@ export default function Users(){
     return(
         <div>
             <Head Range={Range} total={total} Search={Search} Title={'Attendees'} TH={TH} Sort={Sort} placeholder={'Search attendees'} Genesis={Genesis}>
+            {canManage && <>
                 <div className="flex gap-4">
                     <button className='flex items-center bg-secondary text-white px-4 py-2 rounded-md font-semibold gap-2 lg:text-xs 2xl:text-sm' onClick={e=>setOverlay('add')}> <PlusIcon className='w-5 h-5'/> Add user</button>
                     <button className='flex items-center bg-secondary text-white px-4 py-2 rounded-md font-semibold gap-2 lg:text-xs 2xl:text-sm' onClick={e=>setOverlay('role')}> <PlusIcon className='w-5 h-5'/> Add role</button>
                     <button className='flex items-center bg-secondary text-white px-4 py-2 rounded-md font-semibold gap-2 lg:text-xs 2xl:text-sm' onClick={e=>setOverlay('upload')}> <PlusIcon className='w-5 h-5'/> Upload file</button>
                 </div>
+            </>}
             </Head>
 
             <div className='text-center mt-8'>{filtered.length}/{data?.data?.length} selected</div>
@@ -138,10 +142,10 @@ export default function Users(){
                                     <ArrowDownTrayIcon className="w-6 h-6"/>
                                     Download Certificates
                                 </button>
-                                <button className="flex gap-x-2" onClick={e=>email(e)}>
+                                {canManage && <button className="flex gap-x-2" onClick={e=>email(e)}>
                                     <AtSymbolIcon className="w-6 h-6"/>
                                     Email Certificates
-                                </button>
+                                </button>}
                             </div>
                         }
                     </thead>
@@ -171,18 +175,18 @@ export default function Users(){
                                                         <ArrowDownTrayIcon className="w-6 h-6"/>
                                                         Download Certificate
                                                     </button>
-                                                    <button className="flex gap-x-2" onClick={e=>email(e)}>
+                                                    {canManage && <button className="flex gap-x-2" onClick={e=>email(e)}>
                                                         <AtSymbolIcon className="w-6 h-6"/>
                                                         Email Certificate
-                                                    </button>
-                                                    <button className="flex gap-x-2" onClick={e=>{setOverlay('edit');e.stopPropagation();}}>
+                                                    </button>}
+                                                    {canManage && <button className="flex gap-x-2" onClick={e=>{setOverlay('edit');e.stopPropagation();}}>
                                                         <UserCircleIcon className="w-6 h-6"/>
                                                         Edit details
-                                                    </button>
-                                                    <button className="flex gap-x-2 text-warning" onClick={e=>setOverlay('delete')}>
+                                                    </button>}
+                                                    {canManage && <button className="flex gap-x-2 text-warning" onClick={e=>setOverlay('delete')}>
                                                         <TrashIcon className="w-6 h-6"/>
                                                         Delete member
-                                                    </button>
+                                                    </button>}
                                                 </div>
                                             }
                                         </td>

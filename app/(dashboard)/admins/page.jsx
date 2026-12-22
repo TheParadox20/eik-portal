@@ -1,4 +1,5 @@
 'use client'
+import useUser from '@/app/lib/hooks/useUser'
 import { useState, useEffect } from "react"
 import Head from '@/app/ui/head';
 import Overlay from "@/app/ui/overlay";
@@ -10,6 +11,7 @@ import { UserPlusIcon, EllipsisVerticalIcon, PencilSquareIcon, TrashIcon } from 
 import { getData } from "@/app/lib/data";
 
 export default function Page(){
+    const canManage = useUser().user?.permissions.includes('admins.manage')
     let Range = useState(20);
     let Search = useState("");
     let Genesis = useState(0);
@@ -40,12 +42,14 @@ export default function Page(){
 
     return(
         <div onClick={e=>{optionsAt>=0?setOptionsAt(-1):null}}>
-        <Head Range={Range} Search={Search} Title={'Admin panel'} TH={TH} Sort={Sort} placeholder={'Search registerd admins'} total={total} Genesis={Genesis}>
+        <Head Range={Range} Search={Search} Title={'Admin panel'} TH={TH} Sort={Sort} placeholder={'Search registered admins'} total={total} Genesis={Genesis}>
+            {canManage && <>
             <span className="min-w-[2px] hidden md:block min-h-6 h-max bg-tertiary mx-4"></span>
             <button className="bg-secondary text-white flex md:w-fit px-4 py-2 rounded-lg mx-auto w-2/3 items-center justify-center text-base lg:text-xs 2xl:text-base" onClick={e=>setOverlay('new')}>
                 <UserPlusIcon className="w-6 h-6 lg:w-4 lg:h-4 2xl:w-6 2xl:h-6 mr-2"/>
                 <span className="font-semibold">New Admin</span>
             </button>
+            </>}
         </Head>
         <div className="overflow-x-scroll mt-2 md:mt-10 mx-2 lg:mx-0 max-h-96 md:max-h-[65vh] overflow-y-scroll">
         <table className="w-full text-sm lg:text-xs 2xl:text-sm text-left table-auto">
@@ -73,11 +77,11 @@ export default function Page(){
                                     </>
                                 }
                                 <td onClick={e=>setUserID(data['id'])} className="px-6 py-4 whitespace-nowrap relative">
-                                    <button onClick={e=>setOptionsAt(index)}>
+                                    {canManage && <button onClick={e=>setOptionsAt(index)}>
                                         <EllipsisVerticalIcon className="w-6 h-6"/>
-                                    </button>
+                                    </button>}
                                     {
-                                        optionsAt === index &&
+                                        canManage && optionsAt === index &&
                                         <div className={`flex shadow-xl p-4 absolute z-50 right-12 md:right-44 bg-white flex-col gap-y-4 ${true?'block':'hidden'}`}>
                                             <button className="flex gap-x-2" onClick={e=>setOverlay('edit')}>
                                                 <PencilSquareIcon className="w-6 h-6"/>

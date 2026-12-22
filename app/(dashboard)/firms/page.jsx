@@ -1,4 +1,5 @@
 'use client'
+import useUser from '@/app/lib/hooks/useUser'
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation";
 import Head from '@/app/ui/head';
@@ -10,6 +11,7 @@ import { getData } from "@/app/lib/data";
 import { popupE } from "@/app/lib/trigger";
 
 export default function Page(){
+    const canManage = useUser().user?.permissions.includes('members.manage')
     let Range = useState(20);
     let Search = useState("");
     let Genesis = useState(0);
@@ -80,18 +82,18 @@ export default function Page(){
                                     {
                                         optionsAt === index &&
                                         <div className={`flex shadow-xl p-4 absolute z-50 right-12 md:right-44 bg-white flex-col gap-y-4 ${true?'block':'hidden'}`} onClick={e=>setUserID(data['id'])}>
-                                            <div className="flex gap-x-2" onClick={e=>setOverlay('details')}>
+                                            {canManage && <div className="flex gap-x-2" onClick={e=>setOverlay('details')}>
                                                 <PencilSquareIcon className="w-6 h-6"/>
                                                 Edit details
-                                            </div>
+                                            </div>}
                                             <button className="flex gap-x-2" onClick={e=>router.push(`/profile?id=${data['id']}&account_type=Firm`)}>
                                                 <DocumentIcon className="w-6 h-6"/>
                                                 View Profile
                                             </button>
-                                            <div className="flex gap-x-2 text-warning" onClick={e=>setOverlay('delete')}>
+                                            {canManage && <div className="flex gap-x-2 text-warning" onClick={e=>setOverlay('delete')}>
                                                 <TrashIcon className="w-6 h-6"/>
                                                 Delete firm
-                                            </div>
+                                            </div>}
                                         </div>
                                     }
                                 </td>

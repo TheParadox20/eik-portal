@@ -36,7 +36,7 @@ let getAmount = (category) => {
     }
 }
 
-function SectionHead({section, id}){
+function SectionHead({section, id, canEdit}){
     let [showEdit, setShowEdit] = useState(false);
     let [showOverlay, setShowOverlay] = useState(false);
     let [overlay, setOverlay] = useState('');
@@ -55,7 +55,7 @@ function SectionHead({section, id}){
         <div onClick={e=>{showEdit?setShowEdit(false):null}} className="flex justify-between border-b-2 py-4 my-4 mx-2 relative">
             <h3 className="font-bold text-lg">{section}</h3>
             {
-                (section!='Trainings') &&
+                canEdit &&
                 <button onClick={e=>setShowEdit(!showEdit)}>
                     <EllipsisVerticalIcon className="h-6 w-6" />
                 </button>
@@ -102,7 +102,7 @@ export default function Individual({id,account_type}){
 
     if (isLoading) return <Spinner />
     if (isError) return <p role="alert">Unable to load the profile.</p>
-    if (profile.incomplete) return <StartProfile member={profile} />
+    if (profile.incomplete) return profile.can_update ? <StartProfile member={profile} /> : <p>This profile is incomplete.</p>
 
     console.log(profile)
     
@@ -110,14 +110,14 @@ export default function Individual({id,account_type}){
         <>
         <header className="flex flex-col gap-y-2 md:flex-row md:items-center md:justify-between ml-2 my-4">
             <h1 className="my-2 ml-2 md:ml-0 text-primary font-bold text-4xl">Profile</h1>
-            {profile.membership_approved_at && <button className={`flex items-center h-fit bg-secondary w-fit text-white font-semibold px-4 py-2 rounded-md justify-between text-sm`} onClick={e=>print(e)}>
+            {profile.membership_approved_at && (profile.can_update || profile.certificate?.verified) && <button className={`flex items-center h-fit bg-secondary w-fit text-white font-semibold px-4 py-2 rounded-md justify-between text-sm`} onClick={e=>print(e)}>
                 <PrinterIcon className="h-6 w-6 mr-2" />
                 {(profile['certificate'] && profile['certificate']?.year==currentYear)?'Print Certificate':'Request Certificate'}
             </button>}
         </header>
         <div className="mx-2 lg:text-sm 2xl:text-base">
             <section>
-                <SectionHead id={id} section={'Basic Information'}/>
+                <SectionHead canEdit={profile.can_update} id={id} section={'Basic Information'}/>
                 <div className="flex flex-col gap-x-3 md:flex-row w-full">
                     <div className="w-32 md:w-64 h-fit relative mr-4 mb-4">
                         {
@@ -188,7 +188,7 @@ export default function Individual({id,account_type}){
                 </div>
             </section>
             <section>
-                <SectionHead id={id} section={'Introductory Statement'}/>
+                <SectionHead canEdit={profile.can_update} id={id} section={'Introductory Statement'}/>
                 <p className="max-h-96 overflow-y-scroll large-scroll">
                     {
                         profile.profile != undefined && 
@@ -242,7 +242,7 @@ export default function Individual({id,account_type}){
                 }
             </section>
             <section>
-                <SectionHead id={id} section={'Professional Qualification'}/>
+                <SectionHead canEdit={profile.can_update} id={id} section={'Professional Qualification'}/>
                 {
                     profile.education != undefined &&
                     profile.education.map((item, index) => {
@@ -262,7 +262,7 @@ export default function Individual({id,account_type}){
                 }
             </section>
             <section>
-                <SectionHead id={id} section={'Work Experience'}/>
+                <SectionHead canEdit={profile.can_update} id={id} section={'Work Experience'}/>
                 {
                     profile.profession != undefined &&
                     profile.profession.map((item, index) => {
@@ -288,7 +288,7 @@ export default function Individual({id,account_type}){
                 }
             </section>
             <section>
-                <SectionHead id={id} section={'Attachments'}/>
+                <SectionHead canEdit={profile.can_update} id={id} section={'Attachments'}/>
                 {
                     profile.requirements != undefined &&
                     profile.requirements.map((file, index) => (
@@ -302,8 +302,8 @@ export default function Individual({id,account_type}){
             {
                 id &&
                 <section>
-                    <SectionHead id={id} section={'Payment History'}/>
-                    <History id={id} />
+                    <SectionHead canEdit={profile.can_update} id={id} section={'Payment History'}/>
+                    <History id={id} canEdit={profile.can_update} />
                 </section>
             }
         </div>

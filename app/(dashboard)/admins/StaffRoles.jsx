@@ -2,6 +2,7 @@ export const staffRoles = {
     membership_officer: 'Membership officer',
     accountant: 'Accountant',
     registrer: 'Registrar',
+    council: 'Council (read-only)',
     super_admin: 'Super admin',
 }
 
@@ -15,5 +16,8 @@ export default function StaffRoles({roles, setRoles}) {
                 {label}
             </label>)}
         </div>
+        {roles.includes('council') && <p className="mt-2 text-sm text-slate-600">
+            Council can view and download records. Other assigned roles keep their permissions.
+        </p>}
     </fieldset>
 }

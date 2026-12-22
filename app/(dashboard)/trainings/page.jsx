@@ -1,4 +1,5 @@
 'use client'
+import useUser from '@/app/lib/hooks/useUser'
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -11,6 +12,7 @@ import Overlay from '@/app/ui/overlay';
 import Delete from './Delete';
 
 export default function Page() {
+    const canManage = useUser().user?.permissions.includes('events.manage')
     const router = useRouter();
 
     let [search, setSearch] = useState('')
@@ -57,7 +59,7 @@ export default function Page() {
                     <MagnifyingGlassIcon className="w-4 h-4 2xl:w-6 2xl:h-6 mx-2 mr-3"/>
                     <input className="bg-tertiary bg-opacity-5 active:bg-none active:border-none w-full text-xs 2xl:text-base" type="text" name="" id="" placeholder={'Search'} value={search} onChange={e=>setSearch(e.target.value)} />
                 </div>
-                <Link href={'/trainings/create'} className='flex items-center bg-secondary text-white px-4 py-2 rounded-md font-semibold gap-2'> <PlusIcon className='w-5 h-5'/> New training</Link>
+                {canManage && <Link href={'/trainings/create'} className='flex items-center bg-secondary text-white px-4 py-2 rounded-md font-semibold gap-2'> <PlusIcon className='w-5 h-5'/> New training</Link>}
             </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2">
@@ -75,9 +77,9 @@ export default function Page() {
                             active == training.id &&
                             <div className="absolute bg-white border-t-2 shadow-lg right-3 top-10 px-5 p-2 rounded-b-lg">
                                 <Link className='flex items-center my-2 hover:font-semibold gap-1' href={`/trainings/users?id=${training.id}`}><UserIcon className='w-5 h-5'/> Attendees</Link>
-                                <button onClick={()=>handleModify(training.id)} className='flex items-center my-2 hover:font-semibold gap-1'><PencilSquareIcon className='w-5 h-5'/><span>Modify</span></button>
+                                {canManage && <button onClick={()=>handleModify(training.id)} className='flex items-center my-2 hover:font-semibold gap-1'><PencilSquareIcon className='w-5 h-5'/><span>Modify</span></button>}
                                 <a className='flex items-center my-2 hover:font-semibold gap-1' href={`https://elearning.eik.co.ke/course/${training.Name}`} target='blank'><EyeIcon className='w-5 h-5'/> Preview</a>
-                                <button className='flex items-center my-2 hover:font-semibold gap-1 text-warning' onClick={e=>setOverlay(training)}><TrashIcon className='w-5 h-5'/><span>Delete</span></button>
+                                {canManage && <button className='flex items-center my-2 hover:font-semibold gap-1 text-warning' onClick={e=>setOverlay(training)}><TrashIcon className='w-5 h-5'/><span>Delete</span></button>}
                             </div>
                         }
                     </div>

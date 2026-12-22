@@ -6,7 +6,7 @@ import { Bars3Icon, ChevronDownIcon, LockClosedIcon, ArrowLeftEndOnRectangleIcon
 import Overlay from "@/app/ui/overlay";
 import ChangePassword from "../ui/Password";
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { load, remove } from '@/app/lib/storage';
 import Spinner from "@/app/ui/Spinner";
 
@@ -16,6 +16,8 @@ export default function Layout({children}){
     let [overlay, setOverlay] = useState('');
     let [showOptions, setShowOptions] = useState(false);
     let router = useRouter();
+    const pathname = usePathname()
+    const eventEditor = /^\/(trainings|conference)\/(create|modify)(\/|$)/.test(pathname)
 
     const { user, isError, mutate } = useUser()
 
@@ -78,7 +80,9 @@ export default function Layout({children}){
                     </div>
                 </header>
 
-                {children}
+                {eventEditor && !user.permissions.includes('events.manage')
+                    ? <p role="alert">You need event management access to edit events.</p>
+                    : children}
 
                 <Overlay control={setOverlay} className={`${showOverlay?'flex items-center justify-center':'hidden'}`} >
                     {overlay === 'password' && <ChangePassword control={setOverlay} />}

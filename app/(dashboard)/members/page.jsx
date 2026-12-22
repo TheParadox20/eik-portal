@@ -12,6 +12,7 @@ import { popupE } from "@/app/lib/trigger";
 
 export default function Page(){
     const { user } = useUser();
+    const canManage = user?.permissions.includes("members.manage")
     let Range = useState(20);
     let Genesis = useState(0);//pointer to the first data
     let Search = useState("");
@@ -74,25 +75,25 @@ export default function Page(){
                                     {data.membership_approved_at ? 'Approved' : 'Unapproved'}
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap relative">
-                                    <button hidden={!user?.permissions?.includes("members.manage")} onClick={e=>setOptionsAt(index)}>
+                                    <button hidden={!user?.permissions?.includes("members.view")} onClick={e=>setOptionsAt(index)}>
                                         <EllipsisVerticalIcon className="w-6 h-6"/>
                                     </button>
                                     {
                                         optionsAt === index &&
                                         <div className={`flex shadow-xl p-4 absolute z-50 right-12 md:right-44 bg-white flex-col gap-y-4 ${true?'block':'hidden'}`} onClick={e=>setUserID(data['id'])}>
-                                            <button className="flex gap-x-2" onClick={e=>setOverlay('details')}>
+                                            {canManage && <button className="flex gap-x-2" onClick={e=>setOverlay('details')}>
                                                 <UserCircleIcon className="w-6 h-6"/>
                                                 Edit details
-                                            </button>
+                                            </button>}
                                             <button className="flex gap-x-2" onClick={e=>router.push(`/profile?id=${data['id']}&account_type=Individual`)}>
                                                 <DocumentIcon className="w-6 h-6"/>
                                                 View Profile
                                             </button>
 
-                                            <button className="flex gap-x-2 text-warning" onClick={e=>setOverlay('delete')}>
+                                            {canManage && <button className="flex gap-x-2 text-warning" onClick={e=>setOverlay('delete')}>
                                                 <TrashIcon className="w-6 h-6"/>
                                                 Delete member
-                                            </button>
+                                            </button>}
                                         </div>
                                     }
                                 </td>

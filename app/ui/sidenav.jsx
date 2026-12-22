@@ -7,13 +7,12 @@ export default function SideNav({control, user, onLogout}){
     let pathname = usePathname();
     const can = permission => user.permissions.includes(permission)
     const member = user.roles.includes('individual') || user.roles.includes('firm')
-    const reviewer = user.permissions.some(permission => permission.startsWith('reviews.'))
     let links = [
         {
             name: "Approvals",
             icon: Square3Stack3DIcon,
             href: "/approvals",
-            visible: member || reviewer,
+            visible: user.can_view_approvals,
         },
 
         {
@@ -44,7 +43,7 @@ export default function SideNav({control, user, onLogout}){
             name: "Admins",
             icon: UserPlusIcon,
             href: "/admins",
-            visible: can("admins.manage")
+            visible: can("admins.view")
         },
         {
             name: "User Logs",
@@ -56,19 +55,19 @@ export default function SideNav({control, user, onLogout}){
             name: "Members",
             icon: UserGroupIcon,
             href: "/members",
-            visible: can("members.manage") || (user.roles.includes("firm") && user.membership_approved_at)
+            visible: can("members.view") || (user.roles.includes("firm") && user.membership_approved_at)
         },
         {
             name: "Firms",
             icon: BuildingLibraryIcon,
             href: "/firms",
-            visible: can("members.manage")
+            visible: can("members.view")
         },
         {
             name: "Certificates",
             icon: AcademicCapIcon,
             href: "/certificates",
-            visible: can("certificates.manage")
+            visible: can("certificates.view")
         },
         {
             name: "Payments",
@@ -80,13 +79,13 @@ export default function SideNav({control, user, onLogout}){
             name: "Trainings",
             icon: NewspaperIcon,
             href: "/trainings",
-            visible: can("events.manage")
+            visible: can("events.view")
         },
         {
             name: "Conferences",
             icon: GlobeAltIcon,
             href: "/conference",
-            visible: can("events.manage")
+            visible: can("events.view")
         },
     ]
 
