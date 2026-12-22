@@ -24,10 +24,11 @@ export default function SignupProvider({ children }) {
     let Pin = useState('');
     let Image = useState([]);
     let Note = useState(' ');
-    let Requirements = useState([]);
+    let Requirements = useState({});
+    let Consent = useState(false);
+    let Qualification = useState({});
     let Education = useState([{}]);
     let Experience = useState([{}]);
-    let Members = useState([{name:'',number:''},{name:'',number:''}]);
     let Paths = useState(['/register','/register/profile','/register/bio']);
     
     return(
@@ -37,8 +38,7 @@ export default function SignupProvider({ children }) {
             Name, Last, Username, Email, Nema, Nationality, Postal, Town, County, Phone, Alternate, Password, Confirm,
             Pin, FirmName,
             Image, Note,
-            Requirements, Education, Experience,
-            Members
+            Consent, Qualification, Requirements, Education, Experience,
         }}>
             {children}
         </SignupContext.Provider>

@@ -10,81 +10,17 @@ export default function Trail(){
     let {Category, Paths} = useContext(SignupContext)
     let [category, _] = Category
     let [paths, setPaths] = Paths
-    let [complete, setComplete] = useState(false)
-
-    let index = paths.indexOf(path)
-    useEffect(()=>{
-        if(path=='/register/payment' || path=='/register/preview') setComplete(true)
-        else setComplete(false)
-    },[index])
-
-    let [steps, setSteps] = useState([
-        {
-            icon: 'icon-[mynaui--ticket]',
-            title: 'Type',
-            link: '/register'
-        },
-        {
-            icon: 'icon-[iconamoon--profile-circle-fill]',
-            title: 'Profile',
-            link: '/register/profile'
-        },
-        {
-            icon: 'icon-[ic--round-fingerprint]',
-            title: 'Bio',
-            link: '/register/bio'
-        }
-    ]);
-
-    useEffect(()=>{
-        let newSteps = [...steps];
-        let newPaths = [...paths];
-
-        if(category == 'Student' || category == 'Lead' || category == 'Associate'){
-            if(!newSteps.find(step => step.title === 'Education')){
-                newSteps.push({
-                    icon: 'icon-[game-icons--graduate-cap]',
-                    title: 'Education',
-                    link: '/register/education'
-                });
-                newPaths.push('/register/education');
-            }
-        } else {
-            newSteps = newSteps.filter(step => step.title !== 'Education');
-            newPaths = newPaths.filter(path => path !== '/register/education');
-        }
-
-        if(category == 'Fellow' || category == 'Lead' || category == 'Associate'){
-            if(!newSteps.find(step => step.title === 'Experience')){
-                newSteps.push({
-                    icon: 'icon-[mdi--worker-outline]',
-                    title: 'Experience',
-                    link: '/register/experience'
-                });
-                newPaths.push('/register/experience');
-            }
-        } else {
-            newSteps = newSteps.filter(step => step.title !== 'Experience');
-            newPaths = newPaths.filter(path => path !== '/register/experience');
-        }
-
-        if(category === 'Firm'){
-            if(!newSteps.find(step => step.title === 'Requirements')){
-                newSteps.push({
-                    icon: 'icon-[bi--files]',
-                    title: 'Requirements',
-                    link: '/register/requirements'
-                });
-                newPaths.push('/register/requirements');
-            }
-        } else {
-            newSteps = newSteps.filter(step => step.title !== 'Requirements');
-            newPaths = newPaths.filter(path => path !== '/register/requirements');
-        }
-
-        setSteps(newSteps);
-        setPaths(newPaths);
-    },[category])
+    const steps = [
+        ['Type', '/register', 'icon-[mynaui--ticket]'],
+        ['Profile', '/register/profile', 'icon-[iconamoon--profile-circle-fill]'],
+        ['Bio', '/register/bio', 'icon-[ic--round-fingerprint]'],
+        ...(['Associate', 'Lead'].includes(category) ? [['Education', '/register/education', 'icon-[game-icons--graduate-cap]']] : []),
+        ...(category === 'Lead' ? [['Experience', '/register/experience', 'icon-[mdi--worker-outline]']] : []),
+        ['Requirements', '/register/requirements', 'icon-[bi--files]'],
+    ].map(([title, link, icon]) => ({title, link, icon}));
+    useEffect(() => { setPaths(steps.map(step => step.link)); }, [category]);
+    const index = paths.indexOf(path);
+    const complete = ['/register/payment', '/register/preview'].includes(path);
 
     return(
         <section className="flex text-xs md:text-base">

@@ -6,8 +6,7 @@ import Link from 'next/link';
 import { Organizations } from '@/app/ui/Input'
 
 export default function ExperiencePage(){
-    let {Requirements, Experience} = useContext(SignupContext);
-    let [requirements, setRequirements] = Requirements;
+    let {Experience} = useContext(SignupContext);
     let [organizations, setOrganizations] = Experience;
 
     return(
@@ -16,12 +15,12 @@ export default function ExperiencePage(){
             <Organizations data={organizations} setData={setOrganizations}/>
             
             <div className="flex justify-between mt-8">
-                <Link href={'/register/payment'} className='flex items-center gap-1'>
+                <Link href={'/register/education'} className='flex items-center gap-1'>
                     <span className='icon-[grommet-icons--previous] w-5 h-5'/>
-                    Payment
+                    Previous
                 </Link>
-                <Link href={'/register/payment'} className='flex items-center gap-2 bg-primary text-white hover:bg-secondary px-10 py-2 rounded-md hover:font-semibold'>
-                    Payment
+                <Link href={'/register/requirements'} className='flex items-center gap-2 bg-primary text-white hover:bg-secondary px-10 py-2 rounded-md hover:font-semibold'>
+                    Requirements
                     <span className='icon-[tabler--player-track-next-filled] w-5 h-5'/>
                 </Link>
             </div>

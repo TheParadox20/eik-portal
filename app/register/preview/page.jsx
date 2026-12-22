@@ -1,8 +1,9 @@
 'use client'
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { SignupContext } from '@/app/lib/SignupProvider';
 import { useRouter } from 'next/navigation';
-import { postData, postFile } from '@/app/lib/data'
+import { appendDocuments, hasDocuments } from '@/app/ui/MembershipRequirements';
+import { postFile } from '@/app/lib/data'
 import { popupE } from "@/app/lib/trigger"
 
 export function Individuals({data}){
@@ -70,7 +71,7 @@ export function Individuals({data}){
             </div>
 
             {
-                (data.category == 'Student' || data.category == 'Lead' || data.category == 'Associate') &&
+                (data.category == 'Lead' || data.category == 'Associate') &&
                 <>
                 <h1 className='text-xl font-medium mx-2 py-2 border-b-2 my-8'>Education</h1>
                 {
@@ -93,7 +94,7 @@ export function Individuals({data}){
             }
 
             {
-                (data.category == 'Fellow' || data.category == 'Lead' || data.category == 'Associate') &&
+                data.category === 'Lead' &&
                 <>
                 <h1 className='text-xl font-medium mx-2 py-2 border-b-2 my-8'>Experience</h1>
                 {
@@ -122,12 +123,12 @@ export function Individuals({data}){
             }
 
             {
-                (data.category == 'Fellow' || data.category == 'Lead' || data.category == 'Associate' || 'Student') &&
+                (data.category == 'Lead' || data.category == 'Associate') &&
                 <>
                 <h1 className='text-xl font-medium mx-2 py-2 border-b-2 my-8'>Attachments</h1>
                 {
                     data.requirements.map((file, index) => {
-                        console.log(file.name)
+
                         return(
                             <div key={index} className="grid grid-cols-2 md:w-1/3 gap-y-1 mb-4">
                                 <span className="font-bold w-fit">Attachment {index+1}:</span>
@@ -209,7 +210,7 @@ export function Firms({data}){
             <h1 className='text-xl font-medium mx-2 py-2 border-b-2 my-8'>Attachments</h1>
             {
                 data.requirements.map((file, index) => {
-                    console.log(file.name)
+
                     return(
                         <div key={index} className="grid grid-cols-2 md:w-1/3 gap-y-1 mb-4">
                             <span className="font-bold w-fit">Attachment {index+1}:</span>
@@ -228,8 +229,7 @@ export default function Page() {
         Name, Last, Username, Email, Nema, Nationality, Postal, Town, County, Phone, Alternate, Password, Confirm,
         Pin, FirmName,
         Image, Note,
-        Requirements, Education, Experience,
-        Members
+        Qualification: [qualification], Consent: [consent], Requirements, Education, Experience,
     } = useContext(SignupContext);
 
     let [type, setType] = Type;
@@ -255,81 +255,39 @@ export default function Page() {
     let [requirements, setRequirements] = Requirements;
     let [education, setEducation] = Education;
     let [experience, setExperience] = Experience;
-    let [members, setMembers] = Members;
 
 
     let router = useRouter()
-    let submitIndividual = e => {
-        e.preventDefault();
-        if (true){
-            popupE('ok', 'Processing', 'Please wait...')
-            postData((response)=>{
-                let token = response.token;
-                if (image.length>0) postFile((_)=>{},image[0],{title:'profile picture'},'/files/profile',token)
-                if (requirements.length>0) {
-                    requirements.forEach((file, index) => {
-                        postFile((_)=>{},file,{title:'requirements'},'/files/requirements',token)
-                    });
-                }
-                popupE('ok', 'Success', 'Account created successfully')
-                router.push('/login')
-            },{
-                email: email,
-                password: password,
-                name: `${name} ${last}`,
-                username: username,
-                account_type: 'Individual',
-                nema: nema,
-                practicing: practicing,
-                profile:{
-                    category: category,
-                    alternate: alternate,
-                    nationality: nationality,
-                    postal: postal,
-                    town: town,
-                    county: county,
-                    phone: phone,
-                    note: note,
-                },
-                education,
-                profession:experience,
-            },'/register')
+    const [saving, setSaving] = useState(false);
+    async function submit() {
+        if (!consent || !hasDocuments(category, requirements, qualification)) {
+            router.push('/register/requirements');
+            return;
         }
-    }
-
-    let submitFirm = e => {
-        e.preventDefault();
-        if (true){
-            popupE('ok', 'Processing', 'Please wait...')
-            postData((response)=>{
-                let token = response.token;
-                if (image.length>0) postFile((_)=>{},image[0],{title:'profile picture'},'/files/profile',token)
-                if (requirements.length>0) {
-                    requirements.forEach((file, index) => {
-                        postFile((_)=>{},file,{title:'requirements'},'/files/requirements',token)
-                    });
-                }
-                popupE('ok', 'Success', 'Account created successfully')
-                router.push('/login')
-            },{
-                email: email,
-                password: password,
-                name: firmName,
-                account_type: 'Firm',
-                nema: nema,
-                practicing: practicing,
-                profile:{
-                    category: category,
-                    alternate: alternate,
-                    nationality: nationality,
-                    postal: postal,
-                    town: town,
-                    county: county,
-                    kra: pin,
-                    phone: phone,
-                    note: note,
-                }
-            },'/register')
+        setSaving(true);
+        try {
+            const individual = type === 'individual';
+            const form = new FormData();
+            form.append('application', JSON.stringify({
+                email, password, name: individual ? `${name} ${last}` : firmName,
+                username: individual ? username : undefined, account_type: individual ? 'Individual' : 'Firm',
+                nema, practicing, profile: {category, alternate, nationality, postal, town, county, phone, note, kra: pin},
+                education: individual ? education : [], profession: category === 'Lead' ? experience : [],
+            }));
+            form.append('consent', '1');
+            appendDocuments(form, category, requirements, qualification);
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/register`, {
+                method: 'POST', headers: {Accept: 'application/json'}, body: form,
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(Object.values(result.errors ?? {}).flat()[0] || result.message || 'Registration failed');
+            if (image.length) await postFile(() => {}, image[0], {title: 'profile picture'}, '/files/profile', result.token);
+            popupE('ok', 'Success', 'Account created successfully');
+            router.push('/login');
+        } catch (error) {
+            popupE('error', 'Registration', error.message);
+        } finally {
+            setSaving(false);
         }
     }
 
@@ -349,7 +307,7 @@ export default function Page() {
                     email, alternate,
                     nationality, postal, town, county, phone,
                     nema,
-                    requirements,
+                    requirements: Object.values(requirements).flat(),
                     category
                 }}/>
                 :
@@ -360,16 +318,14 @@ export default function Page() {
                     email, alternate,
                     nationality, postal, town, county, phone,
                     nema,
-                    requirements,
+                    requirements: Object.values(requirements).flat(),
                 }}/>
             }
 
             <div className='flex gap-5 mt-8 ml-2 my-4'>
                 <button
                     className='font-semibold leading-6 text-white bg-primary w-fit text-center mr-4 py-2 px-6 rounded-md md:text-xl'
-                    onClick={e=>{
-                        type == 'individual' ? submitIndividual(e) : submitFirm(e)
-                    }}
+                    disabled={saving} onClick={submit}
                 >
                     Submit
                 </button>

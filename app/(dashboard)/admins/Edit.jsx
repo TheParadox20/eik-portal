@@ -40,7 +40,7 @@ export default function Edit({control, id}){
             {data.account_type === 'Admin' && <label>Apply for individual membership
                 <select className="block border rounded p-2 mt-1 w-full" value={category} onChange={e=>setCategory(e.target.value)}>
                     <option value="">Keep staff access only</option>
-                    {['Student','Associate','Lead','Affiliate'].map(name=><option key={name}>{name}</option>)}
+                    {['Associate','Lead'].map(name=><option key={name}>{name}</option>)}
                 </select>
                 {category && <span className="text-sm">This starts a new application requiring all three reviews.</span>}
             </label>}

@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation"
 import { PrinterIcon, EllipsisVerticalIcon, PencilSquareIcon, XMarkIcon } from "@heroicons/react/24/outline"
 import Overlay from "@/app/ui/overlay"
+import RenewalReview from "../RenewalReview"
 import Pay from "@/app/ui/Pay"
 import MemberDetails from "@/app/ui/MemberDetails"
 import Attachments from "./Attachments"
@@ -16,25 +17,6 @@ import { postData, getData, getFile } from "@/app/lib/data"
 import { popupE } from "@/app/lib/trigger"
 import useUser from "@/app/lib/hooks/useUser";
 import History from "@/app/ui/History"
-
-let getAmount = (category) => {
-    switch (category) {
-        case 'Student':
-            return 500;
-        case 'Affiliate':
-            return 7500;
-        case 'Honorary':
-            return 0;
-        case 'Associate':
-            return 3000;
-        case 'Lead':
-            return 5000;
-        case 'Fellow':
-            return 0;
-        default:
-            break;
-    }
-}
 
 function SectionHead({section, id, canEdit}){
     let [showEdit, setShowEdit] = useState(false);
@@ -83,9 +65,10 @@ function SectionHead({section, id, canEdit}){
 
 const currentYear = new Date().getFullYear();
 
-export default function Individual({id,account_type}){
+export default function Individual({id,account_type, self, renewalYear}){
     let router = useRouter();
     let [overlay, setOverlay] = useState('');
+    const [review, setReview] = useState(null);
 
     let print = e => {
         e.preventDefault();
@@ -95,7 +78,7 @@ export default function Individual({id,account_type}){
             } else{
                 popupE('error','Error' ,'Certificate request has not been approved')
             }
-        }else setOverlay('Pay')
+        }else setOverlay('Review')
     }
 
     let { data:profile, isLoading, isError } = useProfile(id, account_type)
@@ -110,7 +93,7 @@ export default function Individual({id,account_type}){
         <>
         <header className="flex flex-col gap-y-2 md:flex-row md:items-center md:justify-between ml-2 my-4">
             <h1 className="my-2 ml-2 md:ml-0 text-primary font-bold text-4xl">Profile</h1>
-            {profile.membership_approved_at && (profile.can_update || profile.certificate?.verified) && <button className={`flex items-center h-fit bg-secondary w-fit text-white font-semibold px-4 py-2 rounded-md justify-between text-sm`} onClick={e=>print(e)}>
+            {profile.membership_approved_at && (self || profile.certificate?.verified) && <button className={`flex items-center h-fit bg-secondary w-fit text-white font-semibold px-4 py-2 rounded-md justify-between text-sm`} onClick={e=>print(e)}>
                 <PrinterIcon className="h-6 w-6 mr-2" />
                 {(profile['certificate'] && profile['certificate']?.year==currentYear)?'Print Certificate':'Request Certificate'}
             </button>}
@@ -307,25 +290,15 @@ export default function Individual({id,account_type}){
                 </section>
             }
         </div>
-        <Overlay control={setOverlay} className={`${overlay!=''?'flex items-center justify-center':'hidden'}`} >
-            {
-            overlay=='Pay' &&
-            <div className="bg-white px-8 py-6 rounded-md min-w-96">
-                <div className="flex mb-8 justify-end items-center py-3 sticky -top-1 bg-white z-50 border-b-2">
-                    <XMarkIcon className="w-8 h-8" onClick={e=>setOverlay('')} />
-                </div>
-                <Pay title={'Annual Fees'} description={'Annual subscription fee'} amount={getAmount(profile.profile.category)} email={profile.profile.email} phone={profile.profile.phone} name={profile.profile.name} />
-                <div className="flex justify-end">
-                    <button className="text-white bg-primary p-3 rounded-lg mt-5 font-semibold text-sm cursor-pointer hover:scale-105" onClick={e=>{
-                        postData((response)=>{
-                            setOverlay('')
-                        }, {id}, '/certificates')
-                    }}>
-                        Already paid? Proceed
-                    </button>
-                </div>
-            </div>
-            }
+        {overlay === 'Review' && <RenewalReview year={renewalYear} onClose={() => setOverlay('')} onContinue={result => {
+            setReview(result);
+            setOverlay('Pay');
+        }}/>}
+        <Overlay control={setOverlay} className={overlay === 'Pay' ? 'flex items-center justify-center' : 'hidden'}>
+            {overlay === 'Pay' && <div className="bg-white px-8 py-6 rounded-md">
+                <button className="float-right" onClick={() => setOverlay('')}>Close</button>
+                <Pay renewalYear={review.year} amount={review.amount} email={profile.profile.email} phone={profile.profile.phone} name={profile.profile.name}/>
+            </div>}
         </Overlay>
         </>
     )

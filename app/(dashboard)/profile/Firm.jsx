@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation"
 import { PrinterIcon, EllipsisVerticalIcon, PencilSquareIcon, XMarkIcon } from "@heroicons/react/24/outline"
 import Overlay from "@/app/ui/overlay"
+import RenewalReview from "../RenewalReview"
 import Pay from "@/app/ui/Pay"
 import Attachments from "./Attachments"
 import FirmDetails from "@/app/ui/FirmDetails"
@@ -45,8 +46,9 @@ function SectionHead({section, id, canEdit}){
         </>
     )
 }
-export default function Firm({id, account_type}){
+export default function Firm({id, account_type, self, renewalYear}){
     let [overlay, setOverlay] = useState('');
+    const [review, setReview] = useState(null);
 
     let router = useRouter()
 
@@ -64,14 +66,14 @@ export default function Firm({id, account_type}){
             } else{
                 popupE('error','Error' ,'Certificate request has not been approved')
             }
-        }else  setOverlay('Pay')
+        }else  setOverlay('Review')
     }
     
     return(
         <>
         <header className="flex flex-col gap-y-2 md:flex-row md:items-center md:justify-between ml-2 my-4">
             <h1 className="my-2 ml-2 md:ml-0 text-primary font-bold text-4xl">Profile</h1>
-            {profile.membership_approved_at && (profile.can_update || profile.certificate?.verified) && <button className="flex items-center h-fit bg-secondary w-fit text-white font-semibold px-4 py-2 rounded-md justify-between text-sm" onClick={e=>print(e)}>
+            {profile.membership_approved_at && (self || profile.certificate?.verified) && <button className="flex items-center h-fit bg-secondary w-fit text-white font-semibold px-4 py-2 rounded-md justify-between text-sm" onClick={e=>print(e)}>
                 <PrinterIcon className="h-6 w-6 mr-2" />
                 {profile['certificate']?'Print Certificate':'Request Certificate'}
             </button>}
@@ -145,23 +147,15 @@ export default function Firm({id, account_type}){
                 }
             </section>
         </div>
-        <Overlay control={setOverlay} className={`${overlay!=''?'flex items-center justify-center':'hidden'}`} >
-            {
-            overlay=='Pay' &&
-            <div className="bg-white px-8 py-6 rounded-md">
-                <div className="flex mb-8 justify-end items-center py-3 sticky -top-1 bg-white z-50 border-b-2">
-                    <XMarkIcon className="w-8 h-8" onClick={e=>setOverlay('')} />
-                </div>
-                <Pay title={'Annual Fees'} description={'Annual subscription fee'} amount={7500} email={profile.profile.email} phone={profile.profile.phone} name={profile.profile.name} />
-                <button className="text-primary mt-2 font-semibold text-right cursor-pointer text-lg hover:scale-105" onClick={e=>{
-                    postData((response)=>{
-                        setOverlay('')
-                    }, {id}, '/certificates')
-                }}>
-                    Already paid? Proceed
-                </button>
-            </div>
-            }
+        {overlay === 'Review' && <RenewalReview year={renewalYear} onClose={() => setOverlay('')} onContinue={result => {
+            setReview(result);
+            setOverlay('Pay');
+        }}/>}
+        <Overlay control={setOverlay} className={overlay === 'Pay' ? 'flex items-center justify-center' : 'hidden'}>
+            {overlay === 'Pay' && <div className="bg-white px-8 py-6 rounded-md">
+                <button className="float-right" onClick={() => setOverlay('')}>Close</button>
+                <Pay renewalYear={review.year} amount={review.amount} email={profile.profile.email} phone={profile.profile.phone} name={profile.profile.name}/>
+            </div>}
         </Overlay>
         </>
     )

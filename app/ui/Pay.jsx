@@ -48,7 +48,7 @@ export function FlutterWave({tite, description, amount, email, phone, name}){
     )
 }
 
-export default function Pay({title, description, amount, email, phone, name, renewalYear}){
+export default function Pay({title, description, amount, email, phone, name, renewalYear, category}){
     let [paymentMethod, setPaymentMethod] = useState('mpesa');
     let [overlay, setOverlay] = useState('')
     let [callback, setCallback] = useState(null)
@@ -80,7 +80,7 @@ export default function Pay({title, description, amount, email, phone, name, ren
                     'Content-Type': 'application/json',
                 },
                 body: invoice ? undefined : JSON.stringify({
-                    phone: String(inputPhone ?? '').replace(/[\s()-]/g, ''), email: inputEmail, beneficiary_email: email, amount, AccountReference: title,
+                    phone: String(inputPhone ?? '').replace(/[\s()-]/g, ''), email: inputEmail, beneficiary_email: email, amount, category, AccountReference: title,
                 }),
             });
             if (!response.ok) {

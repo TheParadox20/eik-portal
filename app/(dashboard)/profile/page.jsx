@@ -19,8 +19,8 @@ export default function Page(){
     return(
         <>
         {Number(id) === user?.id && <MyApplications />}
-        {(account_type=='Individual') &&<Individual id={id} account_type={account_type}/>}
-        {(account_type=='Firm') && <Firm id={id} account_type={account_type}/>}
+        {(account_type=='Individual') &&<Individual id={id} account_type={account_type} self={Number(id) === user.id} renewalYear={user.renewal_year}/>}
+        {(account_type=='Firm') && <Firm id={id} account_type={account_type} self={Number(id) === user.id} renewalYear={user.renewal_year}/>}
         </>
     )
 }

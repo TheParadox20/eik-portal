@@ -98,13 +98,9 @@ export default function MemberDetails({control,id}){
             </div>
             <div className="grid md:grid-cols-2 gap-4 md:gap-6 w-full">
                 <select className="bg-white border-[2px] rounded-lg p-2" name="" id="" value={category} onChange={e=>setCategory(e.target.value)}>
-                    <option className='bg-white hover:bg-white' value="Student">Student membership</option>
-                    <option className='bg-white hover:bg-white' value="Fellow">Fellow membership</option>
-                    <option className='bg-white hover:bg-white' value="Lead">Lead membership</option>
-                    <option className='bg-white hover:bg-white' value="Associate">Associate membership</option>
-                    <option className='bg-white hover:bg-white' value="Honorary">Honorary membership</option>
-                    <option className='bg-white hover:bg-white' value="Affiliate">Affiliate membership</option>
-                    <option className='bg-white hover:bg-white' value="Firm">Firm membership</option>
+                    {category && !['Associate', 'Lead'].includes(category) && <option disabled>{category}</option>}
+                    <option>Associate</option>
+                    <option>Lead</option>
                 </select>
                 <select className="bg-white border-[2px] rounded-lg p-2" value={practicing} name="" id="" onChange={e=>setPracticing(e.target.value)}>
                     <option className='bg-white hover:bg-white' value={0}>Non-practicing</option>

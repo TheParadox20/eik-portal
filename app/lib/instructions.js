@@ -1,38 +1,29 @@
-export const Student = [
-    "Applicants must be engaged in a course leading to an examined degree, HND or equivalent qualification in a relevant subject."
-  ];
-  
-  export const Affiliate = [
-    "have acquired or wish to acquire skills in the environment field"
-  ];
-  
-  export const Honorary = [
-    "shown exemplary stewardship towards the environment",
-    "Have a proven track record of consistently standing up for the environment in the course of their duties or lifetime"
-  ];
-  
-  export const Corporate = [
-    "firms that have interest in environmental management activities"
-  ];
-  
-  export const Fellow = [
-    "Shown exemplary stewardship towards the environment",
-    "At least 15 years of professional experience in the environment field subject to the approval by the Institute"
-  ];
-  
-  export const Lead = [
-    "An undergraduate degree in a relevant subject or Have a minimum of five years of relevant post qualification professional experience",
-    "A Masters degree in a relevant subject and having at least three years relevant post qualification professional experience",
-    "An academic PhD degree in a relevant subject and having at least two years relevant post qualification professional experience"
-  ];
-  
-  export const Associate = [
-    "Higher National Diploma in a relevant subject having at least one-year relevant post qualification professional experience",
-    "Diploma of not less than 1 year from a relevant subject from a recognized institution having at least two years relevant post qualification professional experience",
-    "An undergraduate degree in a relevant subject"
-  ];
-  
-  export const Firms = [
-    "The firm has a certificate of registration of a business name or certificate of incorporation",
-    "The firm has at least one individual duly registered as a Lead member of the EIK and who has a valid practicing certificate"
-  ];
+const degree = 'Hold a degree in Environmental Studies, Natural Resources or a related field.';
+const individualDocuments = {
+    degree: 'Academic degree certificate (bachelor’s, master’s or doctorate)',
+    cv: 'Curriculum vitae',
+    professional: 'Professional qualifications or certifications, where applicable',
+};
+const firm = {
+    registration: 5000, annual: 7500,
+    qualifications: [
+        'Practice environmental management activities and hold a practicing certificate.',
+        'Firms with more than 50% Kenyan citizen shareholding qualify for recognition as local environmental firms.',
+    ],
+    documents: {
+        incorporation: 'Business name registration or certificate of incorporation',
+        partner_certificates: 'Practicing certificates for every partner, each of whom must be an environmental professional',
+        partner_profiles: 'Profile of every partner',
+    },
+};
+export const memberships = {
+    Associate: {registration: 1500, annual: 3000, qualifications: [degree], documents: individualDocuments},
+    Lead: {registration: 2000, annual: 5000, qualifications: [degree,
+        'Relevant professional experience of at least eight years with a bachelor’s degree, three with a master’s, or two with a doctorate.'],
+        documents: individualDocuments},
+    Firm: firm,
+};
+export function membership(category) {
+    const aliases = {Corporate: 'Firm', Firms: 'Firm', 'Associate Expert': 'Associate', 'Non - Practicing Lead Member': 'Lead'};
+    return memberships[aliases[category] ?? category];
+}

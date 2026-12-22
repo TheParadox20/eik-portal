@@ -12,10 +12,10 @@ export default function Layout({children}){
             <main className='bg-gray-200 min-h-[100vh] pb-7'>
                 <div className="md:w-10/12 2xl:w-2/3 md:mx-auto">
                     <section className="flex flex-col gap-y-3 lg:flex-row md:items-center md:gap-0 justify-between rounded-b-lg bg-white py-10 px-5">
-                        <img src="/logo10.jpeg" className="w-56 mx-auto md:mx-0" alt="" />
+
                         <div>
-                            <h1 className="mb-2 text-3xl">Membership Application</h1>
-                            <p className="text-sm">This page allows you to create an account that you shall use for your membership</p>
+                            <h1 className="mb-2 text-3xl">EPIK membership application</h1>
+                            <p className="text-sm">Environmental Professionals Institute of Kenya</p>
                         </div>
                         <div className="text-sm">
                             <span>Already have an account?</span>

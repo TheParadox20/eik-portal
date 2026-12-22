@@ -4,20 +4,24 @@ import { useRef, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 import { fetcher } from '@/app/lib/data';
 import { load } from '@/app/lib/storage';
-import * as instructions from '@/app/lib/instructions';
-import File from '@/app/ui/File';
+import { membership } from '@/app/lib/instructions';
+import MembershipRequirements, {appendDocuments, hasDocuments} from '@/app/ui/MembershipRequirements';
+
 import Overlay from '@/app/ui/overlay';
 
 export default function RenewalReview({year, onClose, onContinue}) {
     const profile = useSWR(['/profile', {}], key => fetcher(key, {throwOnError: true}));
     const documents = useSWR(['/files/requirements', {}], key => fetcher(key, {throwOnError: true}));
     const { mutate } = useSWRConfig();
-    const [files, setFiles] = useState([]);
+    const [files, setFiles] = useState({});
+    const [selected, setSelected] = useState({});
+    const [qualification, setQualification] = useState({});
+    const [consent, setConsent] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const submitting = useRef(false);
     const category = profile.data?.profile?.category;
-    const requirements = instructions[category === 'Firm' ? 'Firms' : category];
+
     const loading = profile.isLoading || documents.isLoading;
     const loadFailed = profile.error || documents.error || !category || !Array.isArray(documents.data);
 
@@ -32,8 +36,8 @@ export default function RenewalReview({year, onClose, onContinue}) {
         setError('');
         try {
             const form = new FormData();
-            form.append('file_count', String(files.length));
-            files.forEach(file => form.append('documents[]', file));
+            form.append('consent', consent ? '1' : '0');
+            appendDocuments(form, category, files, qualification, selected);
             const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/renewal-reviews`, {
                 method: 'POST',
                 headers: {Authorization: `Bearer ${load('token')}`, Accept: 'application/json'},
@@ -68,31 +72,31 @@ export default function RenewalReview({year, onClose, onContinue}) {
                     </div>
                 ) : (
                     <>
-                        <h3 className="mt-5 font-semibold">{category} membership requirements</h3>
-                        {requirements ? (
-                            <ul className="list-disc pl-5 mt-2 space-y-1 text-sm">
-                                {requirements.map(item => <li key={item}>{item}</li>)}
-                            </ul>
-                        ) : <p className="mt-2">No requirements are listed for this category.</p>}
                         <h3 className="mt-5 font-semibold">Documents on file</h3>
                         {documents.data.length ? (
                             <ul className="mt-2 space-y-1">
                                 {documents.data.map((doc, index) => (
                                     <li key={doc.id ?? index}><a className="text-secondary underline break-all" href={doc.url}
-                                        target="_blank" rel="noopener noreferrer" download={doc.name}>{doc.name}</a></li>
+                                        target="_blank" rel="noopener noreferrer" download={doc.name}>{doc.name}</a>
+                                        {membership(category) && !Object.hasOwn(membership(category).documents, doc.title) &&
+                                            <select aria-label={`Document type for ${doc.name}`} value={selected[doc.id] ?? ''}
+                                                onChange={e => setSelected({...selected, [doc.id]: e.target.value})} className="block max-w-full border p-1">
+                                                <option value="">Choose a type to reuse this document</option>
+                                                {Object.entries(membership(category).documents).map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}
+                                            </select>}
+                                    </li>
                                 ))}
                             </ul>
                         ) : <p className="mt-1 text-sm">You have no documents on file.</p>}
                         <fieldset disabled={saving} className={`mt-5 ${saving ? 'pointer-events-none' : ''}`}>
-                            <legend className="font-semibold mb-2">Add supporting documents</legend>
-                            <File files={files} setFiles={setFiles} type="all" />
+                            <MembershipRequirements {...{category, files, setFiles, consent, setConsent, qualification, setQualification}} existing={documents.data}/>
                         </fieldset>
                     </>
                 )}
                 {error && <p role="alert" className="mt-3 text-warning">{error}</p>}
                 <div className="mt-6 flex justify-end gap-4">
                     <button disabled={saving} onClick={close}>Cancel</button>
-                    <button disabled={loading || Boolean(loadFailed) || saving} onClick={save}
+                    <button disabled={loading || Boolean(loadFailed) || !consent || !hasDocuments(category, files, qualification, documents.data ?? [], selected) || saving} onClick={save}
                         className="rounded-md bg-primary text-white font-semibold px-4 py-2 disabled:opacity-50">
                         {saving ? 'Saving…' : 'Continue to payment'}
                     </button>

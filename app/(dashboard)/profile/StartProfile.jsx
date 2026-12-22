@@ -4,7 +4,7 @@ import {putData} from '@/app/lib/data'
 
 export default function StartProfile({member}) {
     const firm = member.account_type === 'Firm'
-    const categories = firm ? ['Firm','Corporate'] : ['Student','Associate','Lead','Affiliate','Fellow','Honorary']
+    const categories = firm ? ['Firm'] : ['Associate','Lead']
     const [category, setCategory] = useState('')
     const [kra, setKra] = useState('')
 
