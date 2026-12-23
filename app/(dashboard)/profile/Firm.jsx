@@ -154,7 +154,7 @@ export default function Firm({id, account_type, self, renewalYear}){
         <Overlay control={setOverlay} className={overlay === 'Pay' ? 'flex items-center justify-center' : 'hidden'}>
             {overlay === 'Pay' && <div className="bg-white px-8 py-6 rounded-md">
                 <button className="float-right" onClick={() => setOverlay('')}>Close</button>
-                <Pay renewalYear={review.year} amount={review.amount} email={profile.profile.email} phone={profile.profile.phone} name={profile.profile.name}/>
+                <Pay includesRegistration={review.includes_registration} renewalYear={review.year} amount={review.amount} email={profile.profile.email} phone={profile.profile.phone} name={profile.profile.name}/>
             </div>}
         </Overlay>
         </>

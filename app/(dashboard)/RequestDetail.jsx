@@ -141,7 +141,7 @@ export default function RequestDetail({id, close, personal = false}) {
             {owner && paymentStage && ['returned','pending'].includes(application.status) && financial.amount_due > 0 &&
                 !financial.payments.some(row => Number(row.amount) === financial.amount_due) &&
                 <details><summary className="cursor-pointer text-secondary">Make payment</summary>
-                    <Pay category={profile.details?.category} title={application.kind === 'membership' ? 'Registration fee' : 'Annual Fees'}
+                    <Pay includesRegistration={financial.includes_registration} category={profile.details?.category} title={application.kind === 'membership' ? 'Registration fee' : 'Annual Fees'}
                         email={application.billing_email} phone={profile.details?.phone} amount={financial.amount_due}
                         renewalYear={financial.has_renewal ? application.certificate?.year : undefined} />
                 </details>}

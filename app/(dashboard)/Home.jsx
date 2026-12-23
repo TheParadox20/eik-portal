@@ -421,7 +421,7 @@ export default function Home(){
                     <h6 className="font-semibold text-lg">Membership payment for {renewal.year}</h6>
                     <button onClick={e=>setOverlay('')}><XMarkIcon className="w-8 h-8"/></button>
                 </div>
-                <Pay renewalYear={renewal.year} amount={renewal.amount} email={profile?.profile?.email} phone={profile?.profile?.phone} name={profile?.profile?.name} />
+                <Pay includesRegistration={renewal.includes_registration} renewalYear={renewal.year} amount={renewal.amount} email={profile?.profile?.email} phone={profile?.profile?.phone} name={profile?.profile?.name} />
             </div>
             }
             {
