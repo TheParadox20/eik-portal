@@ -8,7 +8,7 @@ import useUser from '@/app/lib/hooks/useUser'
 import Pay from '@/app/ui/Pay'
 import { SIGNUP_FEE } from '@/app/lib/instructions'
 
-const stages = { payment: 'Payment confirmation', profile: 'Membership review', final: 'Registrar approval' }
+const stages = { payment: 'Payment confirmation', profile: 'Membership review', council: 'Council approval', final: 'Registrar approval' }
 const decisions = { approve: 'Approved', return: 'Returned for correction', reject: 'Rejected' }
 const date = value => new Date(value).toLocaleString('en-KE', {dateStyle: 'medium', timeStyle: 'short'})
 const money = value => 'KES ' + Number(value).toLocaleString('en-KE')
@@ -77,7 +77,7 @@ export default function RequestDetail({id, close, personal = false}) {
     const {user, mutate: refreshUser} = useUser()
     if (error) return <p role="alert">{failure || error.message}</p>
     if (!data) return <p>Loading request…</p>
-    const {application, financial, profile, can_review, can_resubmit, evidence_version} = data
+    const {application, financial, profile, can_review, can_resubmit, evidence_version, council} = data
     const owner = user.id === application.user_id
     const paymentStage = application.stage === 'payment'
     const manual = manualMethods[payment]
@@ -125,6 +125,7 @@ export default function RequestDetail({id, close, personal = false}) {
             <h1 className="text-2xl font-semibold">EPIK membership request #{id} {application.certificate?.year}</h1>
             <p className="mt-2">{application.member.name} · {application.member.number}</p>
             <p className="text-secondary font-semibold">{stages[application.stage]} · {application.status}</p>
+            {council && <p className="text-sm text-slate-600">{council.approved} of {council.required} council approvals received</p>}
         </header>
         {application.decisions.length > 0 && <section className={panel}>
             <h2 className="font-semibold">Review history</h2>
