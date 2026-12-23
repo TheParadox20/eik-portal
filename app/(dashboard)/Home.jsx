@@ -418,7 +418,7 @@ export default function Home(){
             overlay=='Pay' &&
             <div className="bg-white px-8 py-6 rounded-md w-[min(95vw,34rem)] max-h-[90vh] overflow-y-auto">
                 <div className="flex justify-between mb-6">
-                    <h6 className="font-semibold text-lg">Membership payment for {renewal.year}</h6>
+                    <h6 className="font-semibold text-lg">Membership payment for 2027</h6>
                     <button onClick={e=>setOverlay('')}><XMarkIcon className="w-8 h-8"/></button>
                 </div>
                 <Pay includesRegistration={renewal.includes_registration} renewalYear={renewal.year} amount={renewal.amount} email={profile?.profile?.email} phone={profile?.profile?.phone} name={profile?.profile?.name} />

@@ -120,7 +120,7 @@ export default function Pay({title, description, amount, email, phone, name, ren
 
     return (
         <div className='mx-2 w-full'>
-            {includesRegistration && <p className="mb-3">This renewal includes the annual subscription and a one-time registration fee.</p>}
+            {includesRegistration && <p className="mb-3">Your 2026 subscription was not paid, resulting in the lapse of your membership. A fresh registration is required for 2027.</p>}
             <div className='flex gap-6 mb-2'>
                 <button className='flex items-center font-semibold' onClick={e=>setPaymentMethod('mpesa')}>
                     {/* <div className={`rounded-full md:w-5 md:h-5 w-7 h-4 ${paymentMethod=='mpesa'?'bg-primary':'border-2'}`}></div> */}

@@ -26,7 +26,7 @@ export default function MyApplications() {
         </> : <>
             {data.data.map(row => <button key={row.id} onClick={() => setSelected(row.id)}
                 className="flex w-full justify-between gap-3 border-t pt-3 text-left">
-                <span className="capitalize">{row.kind} {row.certificate?.year} · {row.status === 'returned' ? 'Correction requested' : row.status}</span>
+                <span>EPIK membership {row.certificate?.year} · {row.status === 'returned' ? 'correction requested' : row.status}</span>
                 <span className="text-secondary underline">View details</span>
             </button>)}
             {data.last_page > 1 && <div className="flex justify-between">

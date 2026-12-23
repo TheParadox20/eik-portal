@@ -1,6 +1,6 @@
 'use client'
 
-import { memberships } from '@/app/lib/instructions';
+import { memberships, signupFee } from '@/app/lib/instructions';
 import Link from "next/link";
 import { UserIcon, UserGroupIcon } from '@heroicons/react/24/outline'
 import { useState, useContext } from "react";
@@ -29,6 +29,7 @@ export function Categories({type, setType, cat, setCategory}){
                             </div>
                             <p className="">Entry Fee: <span className="text-gray-600">KES {memberships[category].registration}</span></p>
                             <p className="">Annual Fee: <span className="text-gray-600">KES {memberships[category].annual}</span></p>
+                            <p className="font-semibold">Due at sign-up: <span className="text-gray-600">KES {signupFee(memberships[category])}</span></p>
                             <div className="flex justify-between mt-10 ">
                                 <div></div>
                                 <Link href={'/register/profile'} onClick={e=>setCategory(category)} className="bg-primary hover:bg-secondary hover:scale-105 text-white rounded-md px-9 py-2">Select</Link>
@@ -66,6 +67,7 @@ export default function Page(){
                     <div className={`flex flex-col gap-y-12 px-2 md:px-10 py-7 justify-center items-center gap-5 rounded-md shadow-2xl font-semibold relative group`}>
                             <p className="uppercase text-xl">Environmental firms</p>
                             <p>Registration KES {memberships.Firm.registration} · Annual KES {memberships.Firm.annual}</p>
+                            <p>Due at sign-up: KES {signupFee(memberships.Firm)}</p>
                             <UserGroupIcon className={`w-8 h-8 md:w-12 md:h-12`}/>
                             <div className="bg-primary text-white py-2 px-4 rounded-md hover:scale-105 flex items-center gap-2">
                                 Continue To Registration

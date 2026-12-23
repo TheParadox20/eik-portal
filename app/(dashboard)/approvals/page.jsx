@@ -91,8 +91,8 @@ function ReviewQueue() {
             <div className="divide-y">
                 {data?.data.map(row => <button key={row.id} onClick={()=>setSelected(row.id)}
                     className="flex text-left w-full flex-wrap justify-between gap-3 py-4 hover:bg-slate-50">
-                    <span><strong>{row.member.name}</strong><span className="block text-sm text-slate-600 capitalize">
-                        {row.kind} #{row.id} {row.certificate?.year} {row.member.number && '· ' + row.member.number}</span>
+                    <span><strong>{row.member.name}</strong><span className="block text-sm text-slate-600">
+                        EPIK membership #{row.id} {row.certificate?.year} {row.member.number && '· ' + row.member.number}</span>
                         {row.created_at && <span className="block text-sm text-slate-500">Submitted {new Date(row.created_at).toLocaleDateString('en-KE', {timeZone: 'Africa/Nairobi', dateStyle: 'medium'})}</span>}
                     </span>
                     <span className="sm:text-right">{stages[row.stage]}<span className="block text-secondary capitalize">{row.status}</span></span>

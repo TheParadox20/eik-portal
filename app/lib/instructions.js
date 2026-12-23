@@ -23,6 +23,8 @@ export const memberships = {
         documents: individualDocuments},
     Firm: firm,
 };
+export const SIGNUP_FEE = 'Registration and annual fee';
+export const signupFee = terms => terms.registration + terms.annual;
 export function membership(category) {
     const aliases = {Corporate: 'Firm', Firms: 'Firm', 'Associate Expert': 'Associate', 'Non - Practicing Lead Member': 'Lead'};
     return memberships[aliases[category] ?? category];
