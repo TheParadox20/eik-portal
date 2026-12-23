@@ -28,7 +28,7 @@ export async function api(path, method = 'GET', body) {
         const result = await response.json().catch(() => ({}))
         throw new Error(result.message || result.error || 'Request failed. Please try again.')
     }
-    return response.headers.get('content-type')?.includes('application/pdf') ? response.blob() : response.json()
+    return /application\/pdf|text\/csv/.test(response.headers.get('content-type')) ? response.blob() : response.json()
 }
 
 function Fields({values}) {
