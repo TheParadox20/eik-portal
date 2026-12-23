@@ -17,7 +17,7 @@ export default function StaffRoles({roles, setRoles}) {
             </label>)}
         </div>
         {roles.includes('council') && <p className="mt-2 text-sm text-slate-600">
-            Council can view and download records, and approve new members. Two council members must approve each new member. Other assigned roles keep their permissions.
+            Council can view and download records, and give the last approval for new members and renewals. Two council members must approve each request after the registrar. Other assigned roles keep their permissions.
         </p>}
     </fieldset>
 }

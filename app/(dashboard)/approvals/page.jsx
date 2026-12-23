@@ -6,7 +6,7 @@ import useSWR from 'swr'
 import useUser from '@/app/lib/hooks/useUser'
 import RequestDetail, {api} from '../RequestDetail'
 
-const stages = { payment: 'Payment confirmation', profile: 'Membership review', council: 'Council approval', final: 'Registrar approval' }
+const stages = { payment: 'Payment confirmation', profile: 'Membership review', final: 'Registrar approval', council: 'Council approval' }
 
 export default function Approvals() {
     const {user} = useUser()

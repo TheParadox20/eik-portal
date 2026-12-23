@@ -8,7 +8,7 @@ import useUser from '@/app/lib/hooks/useUser'
 import Pay from '@/app/ui/Pay'
 import { SIGNUP_FEE } from '@/app/lib/instructions'
 
-const stages = { payment: 'Payment confirmation', profile: 'Membership review', council: 'Council approval', final: 'Registrar approval' }
+const stages = { payment: 'Payment confirmation', profile: 'Membership review', final: 'Registrar approval', council: 'Council approval' }
 const decisions = { approve: 'Approved', return: 'Returned for correction', reject: 'Rejected' }
 const date = value => new Date(value).toLocaleString('en-KE', {dateStyle: 'medium', timeStyle: 'short'})
 const money = value => 'KES ' + Number(value).toLocaleString('en-KE')
