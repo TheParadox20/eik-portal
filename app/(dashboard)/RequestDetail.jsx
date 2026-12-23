@@ -63,6 +63,7 @@ export default function RequestDetail({id, close, personal = false}) {
     const [reason,setReason] = useState('')
     const [replacePayment,setReplacePayment] = useState(false)
     const [payment,setPayment] = useState(null)
+    const [bankReference,setBankReference] = useState('')
     const [busy,setBusy] = useState(false)
     const [failure,setFailure] = useState('')
     const {user, mutate: refreshUser} = useUser()
@@ -71,7 +72,7 @@ export default function RequestDetail({id, close, personal = false}) {
     const {application, financial, profile, can_review, can_resubmit, evidence_version} = data
     const owner = user.id === application.user_id
     const paymentStage = application.stage === 'payment'
-    const canApprove = !paymentStage || financial?.amount_due === 0 || (financial?.amount_due > 0 && payment)
+    const canApprove = !paymentStage || financial?.amount_due === 0 || (financial?.amount_due > 0 && (payment === 'bank' ? bankReference.trim() : payment))
     const {revision} = application
 
     async function submit(decision) {
@@ -81,13 +82,15 @@ export default function RequestDetail({id, close, personal = false}) {
         try {
             if (can_resubmit) await api(path,'PATCH',{revision, replace_payment: replacePayment})
             else await api(path + '/decisions','POST',{
-                decision, revision, evidence_version, reason: reason.trim(), payment_id: payment,
+                decision, revision, evidence_version, reason: reason.trim(),
+                ...(decision === 'approve' && (payment === 'bank' ? {bank_reference: bankReference.trim()} : {payment_id: payment})),
             })
             await refreshUser()
-            close(can_resubmit ? 'Request resubmitted.' : 'Decision recorded.')
+            close(can_resubmit ? 'Request resubmitted.' :
+                decision === 'approve' && paymentStage && payment === 'bank' ? 'Bank payment approved. The receipt will be emailed to the member.' : 'Decision recorded.')
         } catch (err) {
             setFailure(err.message)
-            setPayment(null)
+            setPayment(current => current === 'bank' ? current : null)
             await mutate()
         } finally {
             setBusy(false)
@@ -127,17 +130,31 @@ export default function RequestDetail({id, close, personal = false}) {
             {financial.amount_due == null && <p>A valid membership category is required to confirm the fee.</p>}
             {financial.amount_due != null && <p>Amount due · {money(financial.amount_due)} {financial.invoice}</p>}
             {financial.amount_due === 0 ? <p>This category has no fee.</p> :
-                !financial.payments.length && <p>No confirmed M-Pesa payment found for this request.</p>}
+                !financial.payments.length && <p>No confirmed payment found for this request.</p>}
             {financial.payments.map(row => <div key={row.id} className="border-t pt-3 space-y-2">
                 <label className="flex items-center gap-3">
                     {paymentStage && can_review && <input type="radio" name="payment" checked={payment === row.id}
                         onChange={() => setPayment(row.id)} />}
-                    <strong>{money(row.amount)} · {row.MpesaReceiptNumber}</strong>
+                    <strong>{money(row.amount)} · {row.bank_reference && 'Bank '}{row.MpesaReceiptNumber}</strong>
                     {application.payment_id === row.id && <span>Confirmed</span>}
                 </label>
                 <p className="text-sm">{row.AccountReference} · {row.paid_at ? date(row.paid_at) : 'Recorded ' + date(row.created_at)}</p>
                 {row.receipt_sent_at ? <button className="text-secondary underline" onClick={() => receipt(row)}>Download receipt</button> : <p>{row.paid_at ? 'Receipt pending' : 'Historical payment · No issued PDF on file'}</p>}
             </div>)}
+            {paymentStage && can_review && financial.amount_due > 0 && <div className="border-t pt-3 space-y-3">
+                <label className="flex items-center gap-3">
+                    <input type="radio" name="payment" checked={payment === 'bank'} onChange={() => setPayment('bank')} />
+                    <strong>Paid by bank</strong>
+                </label>
+                {payment === 'bank' && <div className="space-y-2 text-sm">
+                    <label className="block font-semibold" htmlFor="bank-reference">Payment reference number</label>
+                    <input id="bank-reference" type="text" maxLength={64} autoComplete="off" value={bankReference}
+                        onChange={event => setBankReference(event.target.value)} aria-describedby="bank-reference-help"
+                        className="block w-full max-w-sm rounded border border-slate-300 px-3 py-2" />
+                    <p id="bank-reference-help" className="text-slate-600">
+                        Approving confirms that EIK received {money(financial.amount_due)} by bank and emails the member a receipt.</p>
+                </div>}
+            </div>}
             {owner && paymentStage && ['returned','pending'].includes(application.status) && financial.amount_due > 0 &&
                 !financial.payments.some(row => Number(row.amount) === financial.amount_due) &&
                 <details><summary className="cursor-pointer text-secondary">Make payment</summary>
