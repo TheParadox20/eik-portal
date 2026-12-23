@@ -203,7 +203,7 @@ export default function Users(){
                 </table>
             </div>
 
-            <Overlay control={setOverlay} className={`${overlay!=''?'block':'hidden'}`} >
+            <Overlay control={setOverlay} className={`${overlay!=''?'flex items-center justify-center':'hidden'}`} >
                 {overlay === 'add' && <Add control={setOverlay} training={id} mutate={mutate} />}
                 {overlay === 'role' && <Role control={setOverlay} training={id} />}
                 {overlay === 'templates' && <Templates control={setOverlay} training={id} />}

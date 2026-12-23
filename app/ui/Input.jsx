@@ -1,107 +1,40 @@
 import { useEffect, useState } from "react"
 import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
 
+const educationFields = [
+    ['institution', 'Institution', 'University of Nairobi'],
+    ['Certification', 'Certification', 'BSc'],
+    ['Title', 'Title', 'Environmental Science'],
+    ['start', 'Start date'],
+    ['end', 'End date'],
+];
+
 export function Institutions({data, setData}){
-    let [Institution, setInstitution] = useState('');
-    let [Certification, setCourse] = useState('');
-    let [Title, setTitle] = useState('');
-    let [start, setStartDate] = useState('');
-    let [end, setEndDate] = useState('');
-
-    let handler = e => {
+    const rows = data.length ? data : [{}];
+    function update(index, field, value) {
+        setData(rows.map((row, i) => i === index ? {...row, [field]: value} : row));
     }
 
-    useEffect(()=>{
-        //register to the verify event that's sent to all input elements
-        let elem = document.getElementsByTagName('input')
-        for (let e of elem){
-            e.addEventListener('verify', e=>handler(e))
-        }
-    },[])
-
-    useEffect(() => {
-        if (data.length > 0) {
-            setData(prevData => {
-                let newData = [...prevData];
-                newData[newData.length - 1] = {
-                    ...newData[newData.length - 1],
-                    institution: Institution,
-                    Certification,
-                    Title,
-                    start,
-                    end
-                };
-                return newData;
-            });
-        }
-        console.log(data);
-    }, [Institution, Certification, Title, start, end]);
-
-    let add = e => {
-        e.preventDefault();
-        setData([...data, {
-            Institution,
-            Certification,
-            Title,
-            start,
-            end
-        }])
-        setTitle('')
-        setInstitution('')
-        setCourse('')
-        setStartDate('')
-        setEndDate('')
-        console.log(data);
-    }
-
-    let remove = (e, i) => {
-        e.preventDefault();
-        let temp = data.filter((item, index)=>index!=i)
-        setData(temp)
-    }
-    let modify = (e, i) => {
-        e.preventDefault();
-        setTitle(data[i].Title)
-        setInstitution(data[i].institution)
-        setCourse(data[i].Certification)
-        setStartDate(data[i].start)
-        setEndDate(data[i].end)
-        remove(e,i);
-    }
-
-    return(
-        <>
-        <div className="w-[90%]">
-            {
-                data.slice(0,data.length-1).map((item, index)=>{
-                    return(
-                        <div key={index} className='my-8 flex flex-col gap-4 md:flex-row justify-between items-center'>
-                            <Input disabled={true} value={item.institution} placeholder={'University of Nairobi'} type={'text'} name={'Institution'}/>
-                            <Input disabled={true} value={item.Certification} placeholder={'Enviromental Science'} type={'text'} name={'Course'}/>
-                            <Input disabled={true} value={item.start} placeholder={''} type={'date'} name={'Start date'}/>
-                            <Input disabled={true} value={item.end}  placeholder={''} type={'date'} name={'End date'}/>
-                            <button onClick={e=>modify(e,index)} className="px-6 h-fit rounded-md hover:font-semibold text-secondary">Modify</button>
-                            <button onClick={e=>remove(e,index)} className="px-6 h-fit rounded-md hover:font-semibold text-warning">Delete</button>
-                        </div>
-                    )
-                })
-            }
-            <div className='my-8 flex flex-col gap-4 md:flex-row justify-between'>
-                <Input required={true} value={Institution} setValue={setInstitution} placeholder={'University of Nairobi'} type={'text'} name={'Institution'}/>
-                <Input required={true} value={Certification} setValue={setCourse} placeholder={'BSc. Enviromental Science'} type={'text'} name={'Certification'}/>
-                <Input required={true} value={Title} setValue={setTitle} placeholder={'Enviromental Science'} type={'text'} name={'Title'}/>
+    return <div className="space-y-6">
+        {rows.map((row, index) => <fieldset key={index} className="space-y-3">
+            <legend className="font-semibold">Institution {index + 1}</legend>
+            <div className="grid gap-4 md:grid-cols-3">
+                {educationFields.map(([field, label, placeholder]) => <label key={field} className="block">
+                    <span className="text-sm">{label}</span>
+                    <input type={placeholder ? 'text' : 'date'} value={row[field] ?? ''}
+                        required={educationFields.some(([key]) => row[key])}
+                        placeholder={placeholder} onChange={event => update(index, field, event.target.value)}
+                        className="block w-full rounded-md border p-2" />
+                </label>)}
             </div>
-            <div className='my-8 flex flex-col gap-4 md:flex-row justify-between'>
-                <Input required={true} value={start} setValue={setStartDate} placeholder={''} type={'date'} name={'Start date'}/>
-                <Input required={true} value={end} setValue={setEndDate} placeholder={''} type={'date'} name={'End date'}/>
-            </div>
-        </div>
-        <div className="flex items-center group">
-            <div className="bg-gray-200 w-full h-1 group-hover:bg-secondary"></div>
-            <button onClick={e=>add(e)} className="text-xl bg-gray-200 group-hover:bg-secondary group-hover:text-white px-4 py-2 rounded-full">+</button>
-        </div>
-        </>
-    )
+            {(rows.length > 1 || Object.values(row).some(Boolean)) && <button type="button"
+                onClick={() => setData(rows.filter((_, i) => i !== index))}
+                className="text-warning">Remove institution</button>}
+        </fieldset>)}
+        <button type="button" disabled={!educationFields.every(([key]) => rows.at(-1)[key]?.trim())}
+            onClick={() => setData([...rows, {}])}
+            className="text-blue-700 underline disabled:text-gray-500">Add another institution</button>
+    </div>;
 }
 
 export function Organizations({data, setData}){

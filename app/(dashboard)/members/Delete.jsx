@@ -10,7 +10,7 @@ export default function Delete({control, id}){
     }
 
     return(
-    <div className="bg-white w-[80%] md:w-1/2 lg:w-1/3 2xl:w-[20%] py-1 px-4 rounded-lg">
+    <div className="bg-white w-[80%] md:w-1/2 lg:w-[40vw] 2xl:w-[50vw] py-1 px-4 rounded-lg">
         <div className="flex flex-col items-center justify-center gap-y-4 my-4">
             <div className="bg-warning bg-opacity-20 rounded-full p-4">
                 <ExclamationTriangleIcon className="w-8 h-8 text-warning"/>

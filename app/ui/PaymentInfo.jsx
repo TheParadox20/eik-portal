@@ -7,7 +7,7 @@ export default function PaymentInfo({control, trigger}){
     let [email, setEmail] = useState('');
 
     return(
-        <div className="bg-white w-[80%] md:w-1/2 lg:w-1/3 2xl:w-[20%] py-1 px-4 rounded-lg">
+        <div className="bg-white w-[80%] md:w-1/2 lg:w-[40vw] 2xl:w-[50vw] py-1 px-4 rounded-lg">
         <div className="flex w-full mx-2 mb-4 justify-between items-center border-b-2 py-3">
             <span className="font-semibold">Edit payment info</span>
             <XMarkIcon className="w-8 h-8" onClick={e=>control('')} />

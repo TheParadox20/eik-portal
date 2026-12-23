@@ -10,7 +10,7 @@ export default function Qualifications({control,id}){
     let [education, setEducation] = useState([{}]);
     const { data, isError, isLoading } = useSWR(['/profile/sections/education',{id}], fetcher, {revalidateIfStale: false})
     useEffect(()=>{
-        if(!isError && !isLoading && data) setEducation(data.education)
+        if(!isError && !isLoading && data) setEducation(data.education.filter(row => Object.values(row).some(Boolean)))
     },[isLoading, isError])
 
 

@@ -1,10 +1,25 @@
 'use client'
 import { useContext, useState } from 'react';
+import { membership } from '@/app/lib/instructions';
 import { SignupContext } from '@/app/lib/SignupProvider';
 import { useRouter } from 'next/navigation';
 import { appendDocuments, hasDocuments } from '@/app/ui/MembershipRequirements';
 import { postFile } from '@/app/lib/data'
 import { popupE } from "@/app/lib/trigger"
+
+function AttachmentList({category, files}) {
+    return <section>
+        <h2 className="text-xl font-medium mx-2 py-2 border-b-2 my-8">Attachments</h2>
+        <dl className="space-y-3">
+            {Object.entries(membership(category)?.documents ?? {}).map(([kind, label]) =>
+                files[kind]?.length > 0 && <div key={kind}>
+                    <dt className="font-semibold">{label}</dt>
+                    {files[kind].map((file, i) => <dd key={i} className="break-all">{file.name}</dd>)}
+                </div>
+            )}
+        </dl>
+    </section>;
+}
 
 export function Individuals({data}){
     return(
@@ -122,23 +137,7 @@ export function Individuals({data}){
                 </>
             }
 
-            {
-                (data.category == 'Lead' || data.category == 'Associate') &&
-                <>
-                <h1 className='text-xl font-medium mx-2 py-2 border-b-2 my-8'>Attachments</h1>
-                {
-                    data.requirements.map((file, index) => {
-
-                        return(
-                            <div key={index} className="grid grid-cols-2 md:w-1/3 gap-y-1 mb-4">
-                                <span className="font-bold w-fit">Attachment {index+1}:</span>
-                                <span className="md:whitespace-nowrap">{file.name}</span>
-                            </div>
-                        )
-                    } )
-                }
-                </>
-            }
+            <AttachmentList category={data.category} files={data.requirements}/>
         </section>
     )
 }
@@ -207,18 +206,7 @@ export function Firms({data}){
                 />
             </div>
 
-            <h1 className='text-xl font-medium mx-2 py-2 border-b-2 my-8'>Attachments</h1>
-            {
-                data.requirements.map((file, index) => {
-
-                    return(
-                        <div key={index} className="grid grid-cols-2 md:w-1/3 gap-y-1 mb-4">
-                            <span className="font-bold w-fit">Attachment {index+1}:</span>
-                            <span className="md:whitespace-nowrap">{file.name}</span>
-                        </div>
-                    )
-                } )
-            }
+            <AttachmentList category={data.category} files={data.requirements}/>
         </section>
     )
 }
@@ -253,7 +241,7 @@ export default function Page() {
     let [image, setImage] = Image;
     let [note, setNote] = Note;
     let [requirements, setRequirements] = Requirements;
-    let [education, setEducation] = Education;
+    const education = Education[0].filter(row => Object.values(row).some(Boolean));
     let [experience, setExperience] = Experience;
 
 
@@ -307,7 +295,7 @@ export default function Page() {
                     email, alternate,
                     nationality, postal, town, county, phone,
                     nema,
-                    requirements: Object.values(requirements).flat(),
+                    requirements,
                     category
                 }}/>
                 :
@@ -318,7 +306,7 @@ export default function Page() {
                     email, alternate,
                     nationality, postal, town, county, phone,
                     nema,
-                    requirements: Object.values(requirements).flat(),
+                    requirements, category,
                 }}/>
             }
 

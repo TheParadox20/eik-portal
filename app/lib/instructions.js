@@ -1,7 +1,7 @@
 const degree = 'Hold a degree in Environmental Studies, Natural Resources or a related field.';
 const individualDocuments = {
     degree: 'Academic degree certificate (bachelor’s, master’s or doctorate)',
-    cv: 'Curriculum vitae',
+    cv: 'Résumé / CV',
     professional: 'Professional qualifications or certifications, where applicable',
 };
 const firm = {
