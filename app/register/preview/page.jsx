@@ -66,10 +66,10 @@ export function Individuals({data}){
                         <p className='font-semibold'>County:</p>
                         <p>{data.county}</p>
                     </div>
-                    <div className="shadow-md py-2 px-4">
+                    {/* <div className="shadow-md py-2 px-4">
                         <p className='font-semibold'>NEMA:</p>
                         <p>{data.nema}</p>
-                    </div>
+                    </div> */}
                     <div className="shadow-md py-2 px-4">
                         <p className='font-semibold'>Phone number:</p>
                         <p>{data.phone}</p>
