@@ -49,7 +49,7 @@ export default function SideNav({control, user, onLogout}){
             name: "User Logs",
             icon: Square3Stack3DIcon,
             href: "/logs",
-            visible: can("reports.view")
+            visible: can("logs.view")
         },
         {
             name: "Members",
